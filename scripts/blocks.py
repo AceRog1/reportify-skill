@@ -7,6 +7,11 @@ from plots import PLOTS
 
 FRAMED = {"chart", "table", "matrix", "views"}
 NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
+KPI_VERDICT = {
+    "pass": ("ok", "✓", "meets"),
+    "doubt": ("unsure", "≈", "unsure"),
+    "fail": ("bad", "✕", "misses"),
+}
 DIFF_LINE = {"+": "add", "-": "del", "@": "hunk"}
 DECISION_STATUS = {
     "chosen": ("good", "✓"),
@@ -121,9 +126,9 @@ def kpi_card(item, ctx):
 
 def kpi_target(item, value, ctx):
     target = ctx.plain(item["target"], unit=item.get("unit", ""))
-    if verdict(value, item["target"], item.get("better")) == "pass":
-        return f'<span class="ok">✓ {ctx.t("kpi.meets", target=target)}</span>'
-    return f'<span class="bad">✕ {ctx.t("kpi.misses", target=target)}</span>'
+    state = verdict(value, item["target"], item.get("better"), item.get("range", ()))
+    css, symbol, words = KPI_VERDICT[state]
+    return f'<span class="{css}">{symbol} {ctx.t("kpi." + words, target=target)}</span>'
 
 
 def table(block, ctx):

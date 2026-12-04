@@ -16,7 +16,8 @@
     "worse": "empeora",
     "same": "igual",
     "meets": "cumple la meta de {target}",
-    "misses": "no cumple la meta de {target}"
+    "misses": "no cumple la meta de {target}",
+    "unsure": "pasa la meta de {target}, pero su margen no"
   },
   "labels": {
     "section": "Sección",

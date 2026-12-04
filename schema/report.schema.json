@@ -254,7 +254,7 @@
       }
     },
     "kpi": {
-      "description": "Una cifra: «value» sola, o «before» y «after». Con «target» añade el veredicto: cumple o no cumple la meta.",
+      "description": "Una cifra: «value» sola, o «before» y «after». Con «target» añade el veredicto; si además hay «range» y el margen cruza la meta, el veredicto es dudoso.",
       "type": "object",
       "required": [
         "label"
@@ -275,6 +275,15 @@
         },
         "target": {
           "type": "number"
+        },
+        "range": {
+          "description": "Margen de error de la cifra: [mínimo, máximo].",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
         },
         "unit": {
           "type": "string"

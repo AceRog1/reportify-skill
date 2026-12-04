@@ -328,6 +328,14 @@ class KpiTargetTest(PageTest):
         html = self.page(self.figure(value=84.2, target=90))
         self.assertIn("✕ " + SPANISH["kpi"]["misses"].format(target="90\u00a0%"), html)
 
+    def test_margin_that_crosses_the_target_is_unsure(self):
+        html = self.page(self.figure(value=95.7, target=95, range=[78, 99.2]))
+        self.assertIn("≈ " + SPANISH["kpi"]["unsure"].format(target="95\u00a0%"), html)
+
+    def test_margin_above_the_target_still_meets_it(self):
+        html = self.page(self.figure(value=98.9, target=95, range=[97.8, 99.5]))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="95\u00a0%"), html)
+
     def test_lower_is_better_target(self):
         html = self.page(self.figure(value=120, target=200, better="lower", unit="ms"))
         self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="200\u00a0ms"), html)

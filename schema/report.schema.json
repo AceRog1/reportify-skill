@@ -386,12 +386,15 @@
           }
         },
         "unit": {
+          "description": "Unidad de los valores de un gráfico por filas: «%», «s».",
           "type": "string"
         },
         "target": {
+          "description": "Meta de dots y before-after: dibuja la línea y da el veredicto de cada fila.",
           "type": "number"
         },
         "better": {
+          "description": "Si es mejor un valor alto o bajo. En heatmap, lo peor sale más oscuro.",
           "enum": [
             "higher",
             "lower"
@@ -442,7 +445,7 @@
           }
         }
       },
-      "description": "line, bar y scatter usan «x», «y» y «series». dots y hbar usan «rows» con value; before-after, «rows» con before y after; heatmap, «columns» y «rows» con values."
+      "description": "line, bar y scatter usan «x», «y» y «series». Los demás usan «rows»: dots (value, range, role, note), hbar (value, role, note), before-after (before, after, group) y heatmap («columns» y values, n)."
     },
     "series": {
       "type": "object",
@@ -469,6 +472,7 @@
       }
     },
     "plot-row": {
+      "description": "Fila de un gráfico por filas. Qué claves lleva depende del tipo de gráfico.",
       "type": "object",
       "required": [
         "label"
@@ -491,12 +495,14 @@
           }
         },
         "role": {
+          "description": "main = la opción elegida; backup = su respaldo.",
           "enum": [
             "main",
             "backup"
           ]
         },
         "note": {
+          "description": "Dato corto a la derecha del valor: «n = 251», «0,25 s».",
           "$ref": "#/$defs/text"
         },
         "before": {

@@ -173,5 +173,6 @@
   "table": {
     "search": "Search…",
     "count": "{n} of {m} rows"
-  }
+  },
+  "toc": "Sections"
 }

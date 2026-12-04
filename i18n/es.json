@@ -173,5 +173,6 @@
   "table": {
     "search": "Buscar…",
     "count": "{n} de {m} filas"
-  }
+  },
+  "toc": "Secciones"
 }

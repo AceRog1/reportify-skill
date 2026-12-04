@@ -592,6 +592,34 @@ class ViewsTest(PageTest):
         block["views"][0]["label"] = MARKUP
         self.assertNotIn(MARKUP, self.page(block))
 
+class TocTest(PageTest):
+    def links(self, html):
+        found = re.search(r'<nav class="toc"[^>]*>(.*?)</nav>', html, re.DOTALL)
+        return re.findall(r'<a href="#(s-\d+)">([^<]*)</a>', found.group(1)) if found else []
+
+    def test_short_reports_have_no_index(self):
+        self.assertEqual(self.links(self.page(note(), note(), note())), [])
+
+    def test_index_links_to_every_section_in_order(self):
+        html = self.page(note(label="Método"), note(), caveats("Una sola partición."), {"type": "next", "items": ["Probar"]})
+        expected = [
+            ("s-1", "1 · Método"),
+            ("s-2", "2 · " + SPANISH["labels"]["note"]),
+            ("s-3", "3 · " + SPANISH["labels"]["caveats"]),
+            ("s-4", "4 · " + SPANISH["labels"]["next"]),
+        ]
+        self.assertEqual(self.links(html), expected)
+        for anchor, _ in expected:
+            self.assertEqual(html.count(f'id="{anchor}"'), 1)
+
+    def test_header_figures_are_not_in_the_index(self):
+        html = self.page(kpi(1, 2), note(), note(), note(), note())
+        self.assertEqual(len(self.links(html)), 4)
+
+    def test_labels_are_escaped(self):
+        html = self.page(note(label=MARKUP), note(), note(), note())
+        self.assertNotIn(MARKUP, html)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

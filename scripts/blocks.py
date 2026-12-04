@@ -45,11 +45,13 @@ def is_small_sample(block):
     return "sample" in block and block["sample"]["n"] < SMALL_SAMPLE
 
 
-def render_block(block, ctx):
-    kind = block["type"]
-    label = esc(block["label"]) if block.get("label") else ctx.t(f"labels.{kind}")
-    head = f'<div class="num">{label}</div>' + heading(block, "h2")
-    return f'<section class="block" data-block="{kind}">{head}{body_of(block, ctx)}</section>'
+def label_of(block, ctx):
+    return esc(block["label"]) if block.get("label") else ctx.t(f"labels.{block['type']}")
+
+
+def render_block(block, ctx, number):
+    head = f'<div class="num" id="s-{number}">{label_of(block, ctx)}</div>' + heading(block, "h2")
+    return f'<section class="block" data-block="{block["type"]}">{head}{body_of(block, ctx)}</section>'
 
 
 def render_subsection(block, ctx):

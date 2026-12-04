@@ -548,6 +548,14 @@
         "sample": {
           "$ref": "#/$defs/sample"
         },
+        "sortable": {
+          "description": "Las columnas se ordenan al pulsar su título.",
+          "type": "boolean"
+        },
+        "search": {
+          "description": "Añade un buscador que filtra las filas.",
+          "type": "boolean"
+        },
         "columns": {
           "type": "array",
           "minItems": 1,
@@ -564,7 +572,7 @@
       }
     },
     "row": {
-      "description": "Una fila: cada clave es la «key» de una columna. «highlight» resalta la fila.",
+      "description": "Una fila: cada clave es la «key» de una columna. Una celda puede ser un estado: {\"status\": \"pass\", \"text\": \"100 %\"}. «highlight» resalta la fila.",
       "type": "object",
       "properties": {
         "highlight": {
@@ -575,8 +583,21 @@
         "type": [
           "string",
           "number",
-          "null"
-        ]
+          "null",
+          "object"
+        ],
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "$ref": "#/$defs/state"
+          },
+          "text": {
+            "$ref": "#/$defs/text"
+          }
+        }
       }
     },
     "column": {

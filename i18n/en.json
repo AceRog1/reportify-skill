@@ -168,5 +168,9 @@
     "console": "Console",
     "copy": "Copy",
     "copied": "Copied"
+  },
+  "table": {
+    "search": "Search…",
+    "count": "{n} of {m} rows"
   }
 }

@@ -503,6 +503,59 @@ class CodeTest(PageTest):
                 self.assertNotIn(MARKUP, block)
                 self.assertEqual(block.count(ESCAPED), 2)
 
+class TableToolsTest(PageTest):
+    def table(self, lang="es", **fields):
+        columns = [{"key": "tool", "label": "Herramienta"}, {"key": "hit", "label": "Acierto", "unit": "%"}, {"key": "ok", "label": "Meta"}]
+        rows = [
+            {"tool": "Lector A", "hit": 97.2, "ok": {"status": "pass"}},
+            {"tool": "Lector B", "hit": None, "ok": {"status": "fail", "text": "falta medir"}},
+        ]
+        block = {"type": "table", "columns": columns, "rows": rows, **fields}
+        return self.only_block(self.page(block, lang=lang), "table")
+
+    def test_plain_table_has_no_tools(self):
+        block = self.table()
+        self.assertNotIn("<button", block)
+        self.assertNotIn("data-v=", block)
+        self.assertNotIn('class="tools"', block)
+
+    def test_sortable_headers_are_buttons(self):
+        block = self.table(sortable=True)
+        self.assertIn('<table class="data sort">', block)
+        self.assertIn('<th><button type="button">Herramienta</button></th>', block)
+        self.assertIn('<th class="n"><button type="button">Acierto</button></th>', block)
+
+    def test_cells_carry_their_raw_value_to_sort_by(self):
+        block = self.table(sortable=True)
+        self.assertIn('<td data-v="Lector A">Lector A</td>', block)
+        self.assertIn('<td class="n" data-v="97.2">97,2\u00a0%</td>', block)
+        self.assertIn('<td class="n" data-v="">—</td>', block)
+
+    def test_status_cells_sort_from_pass_to_fail(self):
+        block = self.table(sortable=True)
+        self.assertRegex(block, r'<td data-v="0"><span class="status good">')
+        self.assertRegex(block, r'<td data-v="2"><span class="status bad">')
+
+    def test_status_cell_has_symbol_and_word(self):
+        block = self.table()
+        self.assertIn(f'<span class="s">✓</span>{SPANISH["states"]["pass"]}', block)
+        self.assertIn('<span class="s">✕</span>falta medir', block)
+
+    def test_search_box_counts_the_rows(self):
+        block = self.table(search=True)
+        self.assertIn(f'placeholder="{SPANISH["table"]["search"]}"', block)
+        self.assertIn(SPANISH["table"]["count"].format(n=2, m=2), block)
+        self.assertIn('data-text="{n} de 2 filas"', block)
+
+    def test_english_search(self):
+        self.assertIn(ENGLISH["table"]["count"].format(n=2, m=2), self.table(lang="en", search=True))
+
+    def test_status_text_is_escaped(self):
+        columns = [{"key": "ok", "label": "Meta"}]
+        block = {"type": "table", "sortable": True, "columns": columns, "rows": [{"ok": {"status": "pass", "text": MARKUP}}, {"ok": MARKUP}]}
+        html = self.page(block)
+        self.assertNotIn(MARKUP, html)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

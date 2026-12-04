@@ -58,14 +58,19 @@ def chips(texts):
     return '<div class="chips">' + "".join(f'<span class="chip">{esc(text)}</span>' for text in texts) + "</div>"
 
 
-def data_table(headers, rows, numeric, highlighted=()):
-    def cell(tag, content, i):
+def data_table(headers, rows, numeric, highlighted=(), sort_keys=None):
+    def cell(tag, content, i, key=None):
         css = ' class="n"' if numeric[i] else ""
-        return f"<{tag}{css}>{content}</{tag}>"
+        sort = f' data-v="{esc(key)}"' if key is not None else ""
+        return f"<{tag}{css}{sort}>{content}</{tag}>"
 
+    if sort_keys:
+        headers = [f'<button type="button">{header}</button>' for header in headers]
     head = "".join(cell("th", h, i) for i, h in enumerate(headers))
     body = ""
     for r, row in enumerate(rows):
         css = ' class="highlight"' if r in highlighted else ""
-        body += f"<tr{css}>" + "".join(cell("td", c, i) for i, c in enumerate(row)) + "</tr>"
-    return f'<div class="tablewrap"><table class="data"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+        keys = sort_keys[r] if sort_keys else [None] * len(row)
+        body += f"<tr{css}>" + "".join(cell("td", c, i, keys[i]) for i, c in enumerate(row)) + "</tr>"
+    css = "data sort" if sort_keys else "data"
+    return f'<div class="tablewrap"><table class="{css}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'

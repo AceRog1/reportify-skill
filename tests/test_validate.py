@@ -342,7 +342,7 @@ class ReviewCasesTest(ProblemAssertions):
         self.assertIn(says("blocks[1].series[0].values", "series_length", count=2, expected=3), problems)
 
     def test_table_cells_are_text_numbers_or_null(self):
-        expected = says("blocks[1].rows[0].a", "type", expected="texto / un número / null", got="true o false")
+        expected = says("blocks[1].rows[0].a", "type", expected="texto / un número / null / un objeto", got="true o false")
         self.assertExactProblem(report_with(table(["a"], [{"a": True}])), expected)
 
     def test_highlight_is_a_documented_row_flag(self):
@@ -378,6 +378,20 @@ class MatrixProblemsTest(ProblemAssertions):
     def test_unknown_state(self):
         expected = says("blocks[1].rows[0].cells[1]", "enum", value="ok", options="pass, doubt, fail, na")
         self.assertProblem(report_with(self.matrix(["pass", "ok"])), expected)
+
+
+class TableCellTest(ProblemAssertions):
+    def test_status_cell_passes(self):
+        rows = [{"a": {"status": "doubt", "text": "92 %"}}, {"a": {"status": "na"}}]
+        self.assertEqual(validate(report_with({**table(["a"], rows), "sortable": True, "search": True}), SPANISH), [])
+
+    def test_status_cell_needs_its_status(self):
+        expected = says("blocks[1].rows[0].a", "required", key="status")
+        self.assertExactProblem(report_with(table(["a"], [{"a": {"text": "92 %"}}])), expected)
+
+    def test_status_cell_with_unknown_state(self):
+        expected = says("blocks[1].rows[0].a.status", "enum", value="ok", options="pass, doubt, fail, na")
+        self.assertProblem(report_with(table(["a"], [{"a": {"status": "ok"}}])), expected)
 
 
 class FigureTest(ProblemAssertions):

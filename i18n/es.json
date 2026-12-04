@@ -168,5 +168,9 @@
     "console": "Consola",
     "copy": "Copiar",
     "copied": "Copiado"
+  },
+  "table": {
+    "search": "Buscar…",
+    "count": "{n} de {m} filas"
   }
 }

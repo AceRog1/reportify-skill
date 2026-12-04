@@ -135,13 +135,33 @@ def table(block, ctx):
         for row in rows
     ]
     highlighted = {i for i, row in enumerate(rows) if row.get("highlight")}
-    return data_table(headers, cells, numeric, highlighted) + figure_notes(block, ctx)
+    keys = [[sort_key(row.get(c["key"])) for c in columns] for row in rows] if block.get("sortable") else None
+    search = table_search(len(rows), ctx) if block.get("search") else ""
+    return search + data_table(headers, cells, numeric, highlighted, keys) + figure_notes(block, ctx)
 
 
 def table_cell(value, column, decimals, ctx):
+    if isinstance(value, dict):
+        text = esc(value["text"]) if value.get("text") else ctx.t("states." + value["status"])
+        return state_pill(value["status"], text)
     if value is None or is_number(value):
         return ctx.num(value, decimals, column.get("unit", ""))
     return esc(value)
+
+
+def sort_key(value):
+    if value is None:
+        return ""
+    return list(STATES).index(value["status"]) if isinstance(value, dict) else value
+
+
+def table_search(total, ctx):
+    label = ctx.t("table.search")
+    counting = ctx.t("table.count", n="{n}", m=total)
+    return (
+        f'<div class="tools"><input type="search" placeholder="{label}" aria-label="{label}">'
+        f'<span class="count" data-text="{counting}">{ctx.t("table.count", n=total, m=total)}</span></div>'
+    )
 
 
 def chart_values(block):

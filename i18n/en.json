@@ -1,18 +1,86 @@
 {
-  "theme": { "label": "Theme", "auto": "Auto", "light": "Light", "dark": "Dark" },
-  "nav": { "report": "Report", "prev": "Previous version", "next": "Next version" },
-  "kpi": { "before": "before", "better": "better", "worse": "worse", "same": "same" },
+  "theme": {
+    "label": "Theme",
+    "auto": "Auto",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "nav": {
+    "report": "Report",
+    "prev": "Previous version",
+    "next": "Next version"
+  },
+  "kpi": {
+    "before": "before",
+    "better": "better",
+    "worse": "worse",
+    "same": "same"
+  },
   "labels": {
+    "section": "Section",
     "kpi-delta": "Key figures",
     "chart": "Chart",
     "table": "Table",
+    "cards": "Cards",
+    "note": "Note",
     "decisions": "Decisions",
     "caveats": "Caveats",
     "next": "Next steps"
   },
-  "decisions": { "chosen": "chosen", "discarded": "discarded", "pending": "pending" },
+  "decisions": {
+    "chosen": "chosen",
+    "discarded": "discarded",
+    "pending": "pending"
+  },
   "detail": "Show detail",
   "data": "Show the data",
+  "small_sample": "Only {n} {what}: indicative only.",
   "chart_failed": "The chart library could not be loaded. The figures are under “Show the data”.",
-  "footer": "Made with reportify"
+  "footer": "Made with reportify",
+  "cli": {
+    "bad_json": "{path} is not valid JSON (line {line}, column {column}): {reason}.",
+    "ok": "OK → {path}",
+    "valid": "OK: {path} is valid",
+    "problems": "{path}: {count} problem(s).",
+    "not_written": "No HTML was written.",
+    "unreadable": "Could not read {path}: {reason}.",
+    "bad_number": "{path} contains “{value}”, which is not a finite number. Use a regular number or null."
+  },
+  "types": {
+    "string": "text",
+    "number": "a number",
+    "integer": "an integer",
+    "boolean": "true or false",
+    "array": "a list",
+    "object": "an object",
+    "null": "null"
+  },
+  "errors": {
+    "required": "“{key}” is missing.",
+    "unknown_key": "“{key}” is not recognized.",
+    "did_you_mean": " Did you mean “{guess}”?",
+    "valid_keys": " Valid keys: {options}.",
+    "type": "expected {expected} but got {got}.",
+    "unquote": " Remove the quotes: {value}.",
+    "enum": "“{value}” is not allowed. Use one of: {options}.",
+    "not_a_block": "each block is an object with a “type”.",
+    "block_type": "there is no “{value}” block. Valid blocks here: {options}.",
+    "min_items": "needs at least {n} item(s).",
+    "max_items": "allows at most {n} items and has {count}.",
+    "empty": "cannot be empty.",
+    "range": "must be between {min} and {max}.",
+    "minimum": "must be {min} or more.",
+    "maximum": "must be {max} or less.",
+    "date": "“{value}” is not a YYYY-MM-DD date.",
+    "tldr_missing": "the tldr block is missing. Add {{\"type\": \"tldr\", \"headline\": \"…\"}} at the start.",
+    "tldr_repeated": "there can only be one tldr and this is number {n}. Merge them into one.",
+    "x_values_missing": "a “{kind}” chart needs “x.values” with one label per point; it is missing or empty.",
+    "series_length": "has {count} values but x.values has {expected}. Give one value per x (null if missing).",
+    "scatter_point": "each scatter point is [x, y], with two numbers.",
+    "line_point": "in a “{kind}” chart each value is a number or null, not a list.",
+    "column_unused": "no row has the key “{key}”. Check the name or add the value to the rows.",
+    "not_here": "the “{value}” block cannot go inside a section. Valid blocks here: {options}.",
+    "hero_fields": "the first kpi-delta goes in the header, where {fields} are not used. Remove them; for figures with a title, add another kpi-delta further down.",
+    "scatter_x_values": "in a scatter chart each point already has its x: remove “x.values”."
+  }
 }

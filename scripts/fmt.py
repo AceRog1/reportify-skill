@@ -1,8 +1,10 @@
-from decimal import ROUND_HALF_UP, Decimal
+import math
+from decimal import ROUND_HALF_UP, Context, Decimal
 
 MINUS = "−"
 NBSP = " "
 MAX_DECIMALS = 6
+WIDE = Context(prec=400)
 
 
 def decimals_of(*values):
@@ -16,7 +18,7 @@ def decimals_of(*values):
 
 def rounded(value, decimals):
     step = Decimal(1).scaleb(-decimals)
-    return Decimal(repr(value)).quantize(step, rounding=ROUND_HALF_UP)
+    return Decimal(repr(value)).quantize(step, rounding=ROUND_HALF_UP, context=WIDE)
 
 
 def number(value, lang, decimals=None):
@@ -47,3 +49,7 @@ def with_unit(text, unit, lang):
     if unit == "%" and lang == "en":
         return text + unit
     return text + NBSP + unit
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)

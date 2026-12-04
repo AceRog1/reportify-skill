@@ -13,6 +13,17 @@ from reportify import render
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
 
 
+def copy_of_example():
+    return json.loads(json.dumps(EXAMPLE))
+
+
+def charts_in(report):
+    for block in report["blocks"]:
+        for inner in [block, *block.get("blocks", [])]:
+            if inner["type"] == "chart":
+                yield inner
+
+
 class NumberFormatTest(unittest.TestCase):
     def test_spanish_uses_decimal_comma_and_groups_from_five_digits(self):
         self.assertEqual(number(0.861, "es"), "0,861")
@@ -53,7 +64,8 @@ class RenderTest(unittest.TestCase):
         self.assertIn(f"<h1>{headline}</h1>", self.html)
 
     def test_every_chart_has_a_box_and_its_data_table(self):
-        charts = [b for b in EXAMPLE["blocks"] if b["type"] == "chart"]
+        charts = list(charts_in(EXAMPLE))
+        self.assertGreater(len(charts), 0)
         self.assertEqual(self.html.count('class="chart"'), len(charts))
         self.assertEqual(self.html.count('<details class="data">'), len(charts))
 
@@ -65,15 +77,15 @@ class RenderTest(unittest.TestCase):
         self.assertIn('[data-theme="dark"]', self.html)
 
     def test_embedded_data_cannot_close_the_script(self):
-        report = json.loads(json.dumps(EXAMPLE))
-        report["blocks"][2]["series"][0]["name"] = "</script><b>"
+        report = copy_of_example()
+        next(charts_in(report))["series"][0]["name"] = "</script><b>"
         html = render(report)
         data = html.split('id="report-data">')[1].split("</script>")[0]
         self.assertNotIn("<", data)
 
     def test_null_chart_values_show_a_dash(self):
-        report = json.loads(json.dumps(EXAMPLE))
-        report["blocks"][2]["series"][0]["values"][1] = None
+        report = copy_of_example()
+        next(charts_in(report))["series"][0]["values"][1] = None
         self.assertIn("<td class=\"n\">—</td>", render(report))
 
     def test_small_kpi_change_is_not_reported_as_equal(self):

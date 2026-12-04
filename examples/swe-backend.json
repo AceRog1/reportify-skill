@@ -1,0 +1,91 @@
+{
+  "project": "orders-api",
+  "date": "2026-12-04",
+  "lang": "en",
+  "kind": "change",
+  "blocks": [
+    {
+      "type": "tldr",
+      "headline": "Caching product lookups cuts p95 latency from 340 ms to 120 ms",
+      "lines": [
+        "The /orders endpoint read the product table once per line item.",
+        "A per-request cache removes 9 of every 10 queries.",
+        "Error rate is unchanged; memory grows by 18 MB per worker."
+      ]
+    },
+    {
+      "type": "kpi-delta",
+      "items": [
+        { "label": "p95 latency", "before": 340, "after": 120, "unit": "ms", "better": "lower" },
+        { "label": "DB queries per request", "before": 23.4, "after": 2.1, "better": "lower" },
+        { "label": "Error rate", "before": 0.4, "after": 0.4, "unit": "%", "better": "lower" },
+        { "label": "Memory per worker", "before": 212, "after": 230, "unit": "MB", "better": "lower" }
+      ]
+    },
+    {
+      "type": "chart",
+      "label": "Load test",
+      "title": "Latency no longer grows with order size",
+      "lead": "Each point is one request from the load test: line items against latency.",
+      "chart": "scatter",
+      "x": { "label": "line items" },
+      "y": { "label": "latency (ms)" },
+      "decimals": 0,
+      "sample": { "n": 24, "what": "requests per version" },
+      "series": [
+        { "name": "with cache", "values": [[1, 48], [3, 61], [5, 70], [8, 84], [12, 97], [20, 118], [30, 131]] },
+        { "name": "before", "values": [[1, 52], [3, 96], [5, 141], [8, 198], [12, 262], [20, 337], [30, 455]] }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "What changed",
+      "title": "One cache, two call sites",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            { "title": "ProductCache", "text": "Lives for one request; keyed by product id.", "chips": ["new", "orders/cache.py"] },
+            { "title": "OrderService.totals", "text": "Reads prices through the cache instead of the repository.", "chips": ["changed"] },
+            { "title": "Invoice export", "text": "Left as is: it runs in a batch job, not per request.", "chips": ["not touched"] }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Endpoints measured",
+          "columns": [
+            { "key": "endpoint", "label": "Endpoint" },
+            { "key": "before", "label": "p95 before", "unit": "ms" },
+            { "key": "after", "label": "p95 after", "unit": "ms" },
+            { "key": "queries", "label": "Queries", "decimals": 1 }
+          ],
+          "rows": [
+            { "endpoint": "GET /orders/{id}", "before": 340, "after": 120, "queries": 2.1, "highlight": true },
+            { "endpoint": "GET /orders", "before": 410, "after": 395, "queries": 11.0 },
+            { "endpoint": "POST /orders", "before": 180, "after": 176, "queries": 4.0 }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "label": "Tests",
+      "tone": "good",
+      "text": "All 412 tests pass, including 6 new ones for cache invalidation."
+    },
+    {
+      "type": "caveats",
+      "items": [
+        "Measured on staging with synthetic orders, not production traffic.",
+        "GET /orders barely improves: its cost is pagination, not product lookups."
+      ]
+    },
+    {
+      "type": "next",
+      "items": [
+        "Run the same load test against production replay data.",
+        "Paginate GET /orders with a keyset cursor."
+      ]
+    }
+  ]
+}

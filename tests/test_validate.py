@@ -16,7 +16,7 @@ ENGLISH = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
 TOP_LEVEL_BLOCKS = "tldr, section, kpi-delta, chart, table, cards, note, decisions, caveats, next"
 INNER_BLOCKS = "kpi-delta, chart, table, cards, note, decisions, caveats, next"
-REPORT_KEYS = "$schema, project, date, lang, kind, blocks"
+REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
 
 
 def tldr(**fields):

@@ -13,6 +13,10 @@
     "project": {
       "type": "string"
     },
+    "slug": {
+      "description": "Nombre corto para la carpeta de la versión. Si falta, sale del titular.",
+      "type": "string"
+    },
     "date": {
       "type": "string",
       "format": "date"

@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from reportify import render
+from page import render
 from validate import validate
 
 SPANISH = json.loads((ROOT / "i18n" / "es.json").read_text(encoding="utf-8"))

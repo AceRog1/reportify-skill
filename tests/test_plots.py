@@ -26,6 +26,11 @@ def before_after(*rows, **fields):
     return {"type": "chart", "chart": "before-after", "rows": list(rows), **fields}
 
 
+def heatmap(*rows, **fields):
+    rows = rows or ({"label": "Nombre", "values": [100, 92]},)
+    return {"type": "chart", "chart": "heatmap", "columns": ["A", "B"], "rows": list(rows), **fields}
+
+
 class ScaleTest(unittest.TestCase):
     def test_bounds_are_round_and_cover_the_numbers(self):
         scale = Scale([84, 97.2, 99.2, 90])
@@ -181,7 +186,71 @@ class BeforeAfterTest(PageTest):
         self.assertIn(SPANISH["plot"]["after"], block)
 
 
+class HeatmapTest(PageTest):
+    def chart(self, *rows, **fields):
+        return self.only_block(self.page(heatmap(*rows, **fields)), "chart")
+
+    def test_one_cell_per_row_and_column(self):
+        block = self.chart({"label": "Nombre", "values": [100, 92]}, {"label": "Edad", "values": [97, 81]})
+        grid = block.split("<tbody>")[1].split("</tbody>")[0]
+        self.assertEqual(grid.count("<td"), 4)
+        self.assertIn(">92</td>", grid)
+
+    def test_cells_get_darker_by_bins(self):
+        block = self.chart({"label": "Nombre", "values": [70, 95]}, bins=[80, 90])
+        self.assertIn('style="--k:0%">70</td>', block)
+        self.assertIn('style="--k:100%">95</td>', block)
+
+    def test_higher_is_better_makes_low_values_darker(self):
+        block = self.chart({"label": "Nombre", "values": [70, 95]}, bins=[80, 90], better="higher")
+        self.assertIn('style="--k:100%">70</td>', block)
+        self.assertIn('style="--k:0%">95</td>', block)
+
+    def test_missing_value_is_hatched_and_explained(self):
+        block = self.chart({"label": "Nombre", "values": [100, None]})
+        self.assertIn('<td class="nd"', block)
+        self.assertIn(SPANISH["plot"]["no_data"], block.split('<div class="heatwrap">')[0])
+
+    def test_small_sample_dims_the_row(self):
+        block = self.chart({"label": "Sexo", "values": [100, 100], "n": 4}, {"label": "Edad", "values": [90, 90], "n": 300})
+        self.assertEqual(block.count('<tr class="dim">'), 1)
+        self.assertIn("n = 4", block)
+        self.assertIn(SPANISH["plot"]["few"].format(n=30), block)
+
+    def test_legend_shows_the_ramp_ends(self):
+        block = self.chart(bins=[80, 90, 95], unit="%")
+        self.assertIn("&lt; 80\u00a0%", block)
+        self.assertIn("≥ 95\u00a0%", block)
+        self.assertEqual(block.split('class="ramp">')[1].split("</span>")[0].count("<i "), 4)
+
+    def test_long_column_names_go_vertical(self):
+        short = self.chart()
+        long = self.only_block(self.page({**heatmap(), "columns": ["Lector con OCR", "B"]}), "chart")
+        self.assertNotIn("heat tall", short)
+        self.assertIn("heat tall", long)
+
+    def test_data_table_has_the_same_figures(self):
+        table = self.chart(unit="%").split('<details class="data">')[1]
+        self.assertIn("100\u00a0%", table)
+        self.assertIn("92\u00a0%", table)
+
+
 class RowChartProblemsTest(ProblemAssertions):
+    def test_heatmap_passes(self):
+        chart = heatmap({"label": "Nombre", "values": [100, None], "n": 12}, bins=[80, 90], unit="%", better="higher")
+        self.assertEqual(validate(report_with(chart), SPANISH), [])
+
+    def test_heatmap_needs_columns(self):
+        chart = {"type": "chart", "chart": "heatmap", "rows": [{"label": "Nombre", "values": [1]}]}
+        self.assertExactProblem(report_with(chart), says("blocks[1]", "required", key="columns"))
+
+    def test_heatmap_row_has_one_value_per_column(self):
+        chart = heatmap({"label": "Nombre", "values": [100]})
+        self.assertExactProblem(report_with(chart), says("blocks[1].rows[0].values", "row_length", count=1, expected=2))
+
+    def test_bins_go_up(self):
+        self.assertExactProblem(report_with(heatmap(bins=[90, 80])), says("blocks[1].bins", "bins_order"))
+
     def test_before_after_passes(self):
         chart = before_after({"label": "todos", "before": 88.7, "after": 96, "group": "PDF"}, target=90, unit="%", better="higher")
         self.assertEqual(validate(report_with(chart), SPANISH), [])

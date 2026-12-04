@@ -2,10 +2,9 @@ from dataclasses import dataclass, field
 from html import escape
 
 from fmt import decimals_of, is_number, number, with_unit
-from parts import change_mark, chips, data_table, esc, pill, verdict
+from parts import SMALL_SAMPLE, change_mark, chips, data_table, esc, pill, verdict
 from plots import PLOTS
 
-SMALL_SAMPLE = 30
 FRAMED = {"chart", "table"}
 NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
 DECISION_STATUS = {

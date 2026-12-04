@@ -1,11 +1,12 @@
 import math
 
 from fmt import decimals_of
-from parts import change_mark, data_table, esc, verdict
+from parts import SMALL_SAMPLE, change_mark, data_table, esc, verdict
 
 STEPS = (1, 2, 5, 10)
 MARKS = {"pass": ("ok", "✓"), "doubt": ("unsure", "≈"), "fail": ("bad", "✕")}
 ROLES = ("main", "backup")
+DEEP = 0.65
 
 
 def nice_step(span, intervals=5):
@@ -226,4 +227,58 @@ def before_after(block, ctx):
     return legend(keys) + frame("pairs", body, scale, ctx, True, target, target_label(block, ctx)), data
 
 
-PLOTS = {"dots": dots, "hbar": hbar, "before-after": before_after}
+def bin_labels(bins, shown):
+    if not bins:
+        return [""]
+    middle = [f"{shown(low)}–{shown(high)}" for low, high in zip(bins, bins[1:])]
+    return [f"&lt; {shown(bins[0])}", *middle, f"≥ {shown(bins[-1])}"]
+
+
+def heatmap(block, ctx):
+    rows, columns = block["rows"], block["columns"]
+    numbers = [number for item in rows for number in item["values"] if number is not None]
+    shown = formatter(block, numbers, ctx)
+    plain = formatter({**block, "unit": ""}, numbers, ctx)
+    bins = block.get("bins") or (Scale(numbers).ticks()[1:-1] if numbers else [])
+    darker_low = block.get("better") == "higher"
+
+    def depth(level):
+        share = level / max(len(bins), 1)
+        return 1 - share if darker_low else share
+
+    def cell(number):
+        if number is None:
+            return f'<td class="nd" title="{ctx.t("plot.no_data")}"></td>'
+        share = depth(sum(number >= edge for edge in bins))
+        css = ' class="deep"' if share >= DEEP else ""
+        return f'<td{css} style="--k:{share:.0%}">{plain(number)}</td>'
+
+    def is_small(item):
+        return item.get("n", SMALL_SAMPLE) < SMALL_SAMPLE
+
+    def line(item):
+        few = f' <span class="few">· n = {ctx.num(item["n"])}</span>' if is_small(item) else ""
+        css = ' class="dim"' if few else ""
+        cells = "".join(cell(number) for number in item["values"])
+        return f'<tr{css}><th class="f">{esc(item["label"])}{few}</th>{cells}</tr>'
+
+    tall = " tall" if any(len(column) > 8 for column in columns) else ""
+    head = "<th></th>" + "".join(f"<th><span>{esc(column)}</span></th>" for column in columns)
+    table = f'<table class="heat{tall}"><thead><tr>{head}</tr></thead><tbody>{"".join(map(line, rows))}</tbody></table>'
+
+    labels = bin_labels(bins, shown)
+    swatches = "".join(f'<i style="--k:{depth(level):.0%}" title="{label}"></i>' for level, label in enumerate(labels))
+    keys = [f'{labels[0]}<span class="ramp">{swatches}</span>{labels[-1] if bins else ""}']
+    if len(numbers) < sum(len(item["values"]) for item in rows):
+        keys.append(f'<i class="key nd"></i>{ctx.t("plot.no_data")}')
+    if any(is_small(item) for item in rows):
+        keys.append(ctx.t("plot.few", n=SMALL_SAMPLE))
+    data = table_of(
+        names(rows),
+        *((esc(column), True, [shown(item["values"][i]) for item in rows]) for i, column in enumerate(columns)),
+        any("n" in item for item in rows) and ("n", True, [ctx.num(item.get("n")) for item in rows]),
+    )
+    return legend(keys) + f'<div class="heatwrap">{table}</div>', data
+
+
+PLOTS = {"dots": dots, "hbar": hbar, "before-after": before_after, "heatmap": heatmap}

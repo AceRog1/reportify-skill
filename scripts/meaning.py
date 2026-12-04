@@ -7,6 +7,7 @@ ROW_CHARTS = {
     "dots": {"fields": {"unit", "target", "better"}, "needs": {"value"}, "extras": {"range", "role", "note"}},
     "hbar": {"fields": {"unit", "ref", "max"}, "needs": {"value"}, "extras": {"role", "note"}},
     "before-after": {"fields": {"unit", "target", "better"}, "needs": {"before", "after"}, "extras": {"group"}},
+    "heatmap": {"fields": {"unit", "columns", "bins", "better"}, "needs": {"values"}, "extras": {"n"}},
 }
 
 
@@ -76,6 +77,8 @@ def check_chart(block, path, problems):
         check_rows(block, by_rows, path, problems)
         if kind == "hbar":
             check_bars(block, path, problems)
+        if kind == "heatmap":
+            check_heatmap(block, path, problems)
     elif kind == "scatter":
         check_scatter(block, path, problems)
     else:
@@ -103,6 +106,22 @@ def check_bars(block, path, problems):
     top = max([*values, block.get("ref", {}).get("value", 0)])
     if "max" in block and block["max"] < top:
         problems.add(f"{path}.max", "max_too_low", max=block["max"], top=top)
+
+
+def check_heatmap(block, path, problems):
+    if "columns" not in block:
+        problems.add(path, "required", key="columns")
+        return
+    for i, row in enumerate(block["rows"]):
+        check_row_length(row.get("values"), block["columns"], f"{path}.rows[{i}].values", problems)
+    bins = block.get("bins", [])
+    if any(low >= high for low, high in zip(bins, bins[1:])):
+        problems.add(f"{path}.bins", "bins_order")
+
+
+def check_row_length(cells, columns, path, problems):
+    if cells is not None and len(cells) != len(columns):
+        problems.add(path, "row_length", count=len(cells), expected=len(columns))
 
 
 def check_scatter(block, path, problems):

@@ -2,6 +2,7 @@ from html import escape
 
 from fmt import signed, with_unit
 
+SMALL_SAMPLE = 30
 STATES = {
     "pass": ("good", "✓"),
     "doubt": ("warn", "≈"),

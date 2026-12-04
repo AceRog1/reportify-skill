@@ -87,10 +87,10 @@ h2 + .chips,h3 + .chips{margin:6px 0 8px}
 .key.nd{width:12px;height:12px;border-radius:2px}
 .key.main{background:var(--s1)}
 .key.backup{background:var(--s2)}
-.plot{display:grid;grid-template-columns:fit-content(38%) minmax(110px,1fr) max-content;column-gap:12px;font-size:12.5px;margin-top:10px}
-.plot.noted{grid-template-columns:fit-content(38%) minmax(110px,1fr) max-content max-content}
+.plot{display:grid;grid-template-columns:fit-content(38%) minmax(80px,1fr) max-content;column-gap:12px;font-size:12.5px;margin-top:10px}
+.plot.noted{grid-template-columns:fit-content(38%) minmax(80px,1fr) max-content max-content}
 .prow{display:contents}
-.pname{align-self:center;text-align:right;padding:3px 0;overflow-wrap:anywhere}
+.pname{align-self:center;text-align:right;padding:3px 0;overflow-wrap:break-word}
 .pname.strong{font-weight:650}
 .pgroup{grid-column:1/-1;font-weight:650;padding:8px 0 2px}
 .pval{align-self:center;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -174,8 +174,8 @@ table.sort th.n button{flex-direction:row-reverse}
 .stepcards li.current{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .stepcards .kicker{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding-right:30px}
 .stepcards h3{margin:2px 0 4px;font-size:16px;padding-right:30px}
-.stepcards .fact{margin:0;font-size:12.5px;color:var(--ink2)}
-.stepcards dl{margin:6px 0 8px;font-size:13px}
+.stepcards .fact{margin:0 0 6px;font-size:12.5px;color:var(--ink2)}
+.stepcards dl{margin:0 0 8px;font-size:13px}
 .stepcards dt{font-size:11.5px;color:var(--muted)}
 .stepcards dd{margin:0}
 .stepcards .status{align-self:flex-start;margin-top:auto}
@@ -227,7 +227,7 @@ table.sort th.n button{flex-direction:row-reverse}
   .theme{flex-basis:100%;margin-left:0}
 }
 @media (max-width:640px){
-  .plot.noted{grid-template-columns:fit-content(38%) minmax(110px,1fr) max-content}
+  .plot.noted{grid-template-columns:fit-content(38%) minmax(80px,1fr) max-content}
   .pnote{display:none}
   h1{font-size:23px}
   .tldr{font-size:15px}

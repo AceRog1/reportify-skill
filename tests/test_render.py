@@ -8,7 +8,10 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from fmt import decimals_of, number, signed, with_unit
+from meaning import blocks_with_paths
 from page import render
+from texts import text_for
+from validate import validate
 
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
 
@@ -112,6 +115,26 @@ class RenderTest(unittest.TestCase):
         html = render(report)
         self.assertIn("Show the data", html)
         self.assertIn('lang="en"', html)
+
+
+class ExamplesTest(unittest.TestCase):
+    def examples(self):
+        for path in sorted((ROOT / "examples").glob("*.json")):
+            yield path.name, json.loads(path.read_text(encoding="utf-8"))
+
+    def test_every_example_is_valid_and_renders(self):
+        for name, report in self.examples():
+            with self.subTest(example=name):
+                self.assertEqual(validate(report, text_for(report["lang"])), [])
+                self.assertIn("<h1>", render(report))
+
+    def test_tool_evaluation_shows_every_piece(self):
+        report = dict(self.examples())["eval-herramientas.json"]
+        blocks = [block for _, block in blocks_with_paths(report["blocks"])]
+        kinds = {block["type"] for block in blocks}
+        charts = {block["chart"] for block in blocks if block["type"] == "chart"}
+        self.assertLessEqual({"matrix", "steps", "checks", "code", "views"}, kinds)
+        self.assertLessEqual({"dots", "hbar", "before-after", "heatmap"}, charts)
 
 
 if __name__ == "__main__":

@@ -68,7 +68,7 @@ def row(name, marks, value, note=None, strong=False):
 
 
 def frame(kind, rows, scale, ctx, noted, line=None, line_label=""):
-    empty = "<div></div>" * (2 if noted else 1)
+    empty = '<div></div><div class="pnote"></div>' if noted else "<div></div>"
     head = ""
     if line is not None:
         label = f'<span style="{scale.at(line)}">{line_label}</span>'

@@ -1,0 +1,18 @@
+{
+  "theme": { "label": "Theme", "auto": "Auto", "light": "Light", "dark": "Dark" },
+  "nav": { "report": "Report", "prev": "Previous version", "next": "Next version" },
+  "kpi": { "before": "before", "better": "better", "worse": "worse", "same": "same" },
+  "labels": {
+    "kpi-delta": "Key figures",
+    "chart": "Chart",
+    "table": "Table",
+    "decisions": "Decisions",
+    "caveats": "Caveats",
+    "next": "Next steps"
+  },
+  "decisions": { "chosen": "chosen", "discarded": "discarded", "pending": "pending" },
+  "detail": "Show detail",
+  "data": "Show the data",
+  "chart_failed": "The chart library could not be loaded. The figures are under “Show the data”.",
+  "footer": "Made with reportify"
+}

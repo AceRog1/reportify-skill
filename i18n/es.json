@@ -28,7 +28,8 @@
     "decisions": "Decisiones",
     "caveats": "Advertencias",
     "next": "Siguientes pasos",
-    "matrix": "Matriz"
+    "matrix": "Matriz",
+    "steps": "Pasos"
   },
   "decisions": {
     "chosen": "elegida",
@@ -139,5 +140,12 @@
     "group": "Grupo",
     "no_data": "sin dato",
     "few": "atenuado: menos de {n} casos"
+  },
+  "steps": {
+    "result": "Qué dejó",
+    "pass": "hecho",
+    "doubt": "en parte",
+    "fail": "falló",
+    "na": "pendiente"
   }
 }

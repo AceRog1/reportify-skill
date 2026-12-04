@@ -388,6 +388,44 @@ class MatrixTest(PageTest):
         html = self.page(matrix(row))
         self.assertNotIn(MARKUP, html)
 
+class StepsTest(PageTest):
+    def block(self, *items, lang="es"):
+        return self.only_block(self.page({"type": "steps", "items": list(items)}, lang=lang), "steps")
+
+    def test_step_shows_all_its_parts(self):
+        item = {"kicker": "Ronda 1", "title": "Probar lectores", "fact": "93 casos", "result": "3 candidatos", "status": "pass"}
+        block = self.block(item)
+        for text in ("Ronda 1", "<h3>Probar lectores</h3>", "93 casos", SPANISH["steps"]["result"], "3 candidatos"):
+            self.assertIn(text, block)
+        self.assertIn("✓", block)
+        self.assertIn(SPANISH["steps"]["pass"], block)
+
+    def test_step_with_only_a_title(self):
+        block = self.block({"title": "Probar lectores"})
+        self.assertNotIn("<dl>", block)
+        self.assertNotIn('class="status', block)
+
+    def test_each_status_has_its_symbol_and_word(self):
+        for state, symbol in (("pass", "✓"), ("doubt", "≈"), ("fail", "✕"), ("na", "·")):
+            with self.subTest(state=state):
+                block = self.block({"title": "Paso", "status": state})
+                self.assertIn(f'<span class="s">{symbol}</span>{SPANISH["steps"][state]}', block)
+
+    def test_current_step_is_marked(self):
+        block = self.block({"title": "Uno"}, {"title": "Dos", "current": True})
+        self.assertEqual(block.count('<li class="current">'), 1)
+        self.assertEqual(block.count("<li"), 2)
+
+    def test_english_words(self):
+        block = self.block({"title": "Run", "result": "3 left", "status": "na"}, lang="en")
+        self.assertIn(ENGLISH["steps"]["result"], block)
+        self.assertIn(ENGLISH["steps"]["na"], block)
+
+    def test_texts_are_escaped(self):
+        html = self.page({"type": "steps", "items": [{"kicker": MARKUP, "title": MARKUP, "fact": MARKUP, "result": MARKUP}]})
+        self.assertNotIn(MARKUP, html)
+        self.assertEqual(html.count(ESCAPED), 4)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

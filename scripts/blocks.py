@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from html import escape
 
 from fmt import decimals_of, is_number, number, with_unit
-from parts import SMALL_SAMPLE, STATES, change_mark, chips, data_table, esc, legend, pill, verdict
+from parts import SMALL_SAMPLE, STATES, change_mark, chips, data_table, esc, legend, pill, state_pill, verdict
 from plots import PLOTS
 
 FRAMED = {"chart", "table", "matrix"}
@@ -227,6 +227,23 @@ def matrix_row(row, columns, ctx):
     return f'<div class="mrow"><span class="{css}">{esc(row["label"])}{tags}</span>{cells}</div>'
 
 
+def steps(block, ctx):
+    return f'<ol class="stepcards">{"".join(step(item, ctx) for item in block["items"])}</ol>'
+
+
+def step(item, ctx):
+    body = f'<div class="kicker">{esc(item["kicker"])}</div>' if item.get("kicker") else ""
+    body += f"<h3>{esc(item['title'])}</h3>"
+    if item.get("fact"):
+        body += f'<p class="fact">{esc(item["fact"])}</p>'
+    if item.get("result"):
+        body += f'<dl><dt>{ctx.t("steps.result")}</dt><dd>{esc(item["result"])}</dd></dl>'
+    if "status" in item:
+        body += state_pill(item["status"], ctx.t("steps." + item["status"]))
+    css = ' class="current"' if item.get("current") else ""
+    return f"<li{css}>{body}</li>"
+
+
 def decisions(block, ctx):
     items = "".join(decision(item, ctx) for item in block["items"])
     return f'<ol class="decisions">{items}</ol>'
@@ -269,6 +286,7 @@ BLOCKS = {
     "table": table,
     "chart": chart,
     "matrix": matrix,
+    "steps": steps,
     "cards": cards,
     "note": note,
     "decisions": decisions,

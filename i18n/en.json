@@ -28,7 +28,8 @@
     "decisions": "Decisions",
     "caveats": "Caveats",
     "next": "Next steps",
-    "matrix": "Matrix"
+    "matrix": "Matrix",
+    "steps": "Steps"
   },
   "decisions": {
     "chosen": "chosen",
@@ -139,5 +140,12 @@
     "group": "Group",
     "no_data": "no data",
     "few": "dimmed: fewer than {n} cases"
+  },
+  "steps": {
+    "result": "Outcome",
+    "pass": "done",
+    "doubt": "partly",
+    "fail": "failed",
+    "na": "pending"
   }
 }

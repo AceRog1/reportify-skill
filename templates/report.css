@@ -145,6 +145,19 @@ table.data tr.highlight td{background:var(--wash)}
 .status.warn .s{color:var(--warntext)}
 .status.bad{background:color-mix(in oklab,var(--bad) 16%,var(--surface))}
 .status.bad .s{color:var(--badtext)}
+.status.na{background:var(--wash);color:var(--ink2)}
+
+.stepcards{counter-reset:step;list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.stepcards li{counter-increment:step;position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--ring);border-radius:var(--r-card);background:var(--page);padding:14px 16px 12px;break-inside:avoid}
+.stepcards li::before{content:counter(step);position:absolute;top:12px;right:14px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.stepcards li.current{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.stepcards .kicker{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding-right:30px}
+.stepcards h3{margin:2px 0 4px;font-size:16px;padding-right:30px}
+.stepcards .fact{margin:0;font-size:12.5px;color:var(--ink2)}
+.stepcards dl{margin:6px 0 8px;font-size:13px}
+.stepcards dt{font-size:11.5px;color:var(--muted)}
+.stepcards dd{margin:0}
+.stepcards .status{align-self:flex-start;margin-top:auto}
 
 .decisions{counter-reset:decision;list-style:none;padding:0;margin:6px 0}
 .decisions li{counter-increment:decision;position:relative;padding:6px 0 6px 34px;border-bottom:1px solid var(--grid)}
@@ -168,6 +181,9 @@ table.data tr.highlight td{background:var(--wash)}
 
 .foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--grid);font-size:13px;color:var(--ink2)}
 
+@media (min-width:980px){
+  .stepcards li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--muted);font-size:14px;z-index:1}
+}
 @media (max-width:720px){
   .topbar{position:static}
   .topbar .in{padding:8px 12px}
@@ -187,7 +203,7 @@ table.data tr.highlight td{background:var(--wash)}
   .topbar .theme{display:none}
   .topbar{position:static;border:none;background:none;backdrop-filter:none}
   section.block{border:none;padding:8px 0;margin:10px 0;background:none}
-  .kpi,.card,.frame,.notice,.decisions li{break-inside:avoid}
+  .kpi,.card,.frame,.notice,.decisions li,.stepcards li{break-inside:avoid}
   .num,h2,h3{break-after:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

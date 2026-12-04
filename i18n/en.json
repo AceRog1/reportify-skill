@@ -14,7 +14,9 @@
     "before": "before",
     "better": "better",
     "worse": "worse",
-    "same": "same"
+    "same": "same",
+    "meets": "meets the {target} target",
+    "misses": "misses the {target} target"
   },
   "labels": {
     "section": "Section",
@@ -101,6 +103,7 @@
     "column_unused": "no row has the key “{key}”. Check the name or add the value to the rows.",
     "not_here": "the “{value}” block cannot go inside a section. Valid blocks here: {options}.",
     "hero_fields": "the first kpi-delta goes in the header, where {fields} are not used. Remove them; for figures with a title, add another kpi-delta further down.",
-    "scatter_x_values": "in a scatter chart each point already has its x: remove “x.values”."
+    "scatter_x_values": "in a scatter chart each point already has its x: remove “x.values”.",
+    "kpi_figure": "each figure takes “value”, or “before” and “after” together."
   }
 }

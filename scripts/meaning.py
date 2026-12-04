@@ -26,14 +26,8 @@ def check_meaning(report, checker, problems):
     check_tldr(blocks, problems)
     check_hero_figures(blocks, problems)
     for path, block in blocks_with_paths(blocks):
-        if block.get("type") not in ("chart", "table") or not checker.is_valid_block(block):
-            continue
-        if block["type"] == "table":
-            check_table(block, path, problems)
-        elif block["chart"] == "scatter":
-            check_scatter(block, path, problems)
-        else:
-            check_categories(block, path, problems)
+        if checker.is_valid_block(block) and block["type"] in CHECKS:
+            CHECKS[block["type"]](block, path, problems)
 
 
 def check_tldr(blocks, problems):
@@ -51,6 +45,22 @@ def check_hero_figures(blocks, problems):
             if unused:
                 problems.add(f"blocks[{i}]", "hero_fields", fields=", ".join(unused))
             return
+
+
+def check_figures(block, path, problems):
+    for i, item in enumerate(block["items"]):
+        alone = "value" in item
+        pair = "before" in item and "after" in item
+        half = ("before" in item) != ("after" in item)
+        if half or alone == pair:
+            problems.add(f"{path}.items[{i}]", "kpi_figure")
+
+
+def check_chart(block, path, problems):
+    if block["chart"] == "scatter":
+        check_scatter(block, path, problems)
+    else:
+        check_categories(block, path, problems)
 
 
 def check_scatter(block, path, problems):
@@ -84,3 +94,10 @@ def check_table(block, path, problems):
         if rows and column["key"] not in row_keys:
             hint = problems.guess(column["key"], row_keys)
             problems.add(f"{path}.columns[{c}].key", "column_unused", hint, key=column["key"])
+
+
+CHECKS = {
+    "kpi-delta": check_figures,
+    "chart": check_chart,
+    "table": check_table,
+}

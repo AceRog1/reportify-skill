@@ -8,6 +8,15 @@ STATES = {
 }
 
 
+def verdict(value, target, better=None, spread=()):
+    def meets(number):
+        return number <= target if better == "lower" else number >= target
+
+    if not meets(value):
+        return "fail"
+    return "pass" if all(meets(number) for number in spread) else "doubt"
+
+
 def esc(value):
     return escape(str(value))
 

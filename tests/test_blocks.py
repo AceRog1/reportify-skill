@@ -311,6 +311,36 @@ class KpiVerdictTest(PageTest):
         self.assertEqual(self.verdicts_in(html, ENGLISH), ["better"])
 
 
+class KpiTargetTest(PageTest):
+    def figure(self, **item):
+        return {"type": "kpi-delta", "items": [{"label": "Contacto completo", "unit": "%", **item}]}
+
+    def test_single_figure_has_no_before(self):
+        html = self.page(self.figure(value=98.9))
+        self.assertIn('<div class="v">98,9\u00a0%</div>', html)
+        self.assertNotIn(SPANISH["kpi"]["before"], html)
+
+    def test_figure_that_meets_its_target(self):
+        html = self.page(self.figure(value=98.9, target=90))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="90\u00a0%"), html)
+
+    def test_figure_that_misses_its_target(self):
+        html = self.page(self.figure(value=84.2, target=90))
+        self.assertIn("✕ " + SPANISH["kpi"]["misses"].format(target="90\u00a0%"), html)
+
+    def test_lower_is_better_target(self):
+        html = self.page(self.figure(value=120, target=200, better="lower", unit="ms"))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="200\u00a0ms"), html)
+
+    def test_change_and_target_together(self):
+        html = self.page(self.figure(before=88.7, after=96, target=90, better="higher"))
+        self.assertIn(SPANISH["kpi"]["before"], html)
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="90\u00a0%"), html)
+
+    def test_english_verdict(self):
+        html = self.page(self.figure(value=98.9, target=90), lang="en")
+        self.assertIn("✓ " + ENGLISH["kpi"]["meets"].format(target="90%"), html)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

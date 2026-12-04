@@ -224,21 +224,26 @@
       }
     },
     "kpi": {
+      "description": "Una cifra: «value» sola, o «before» y «after». Con «target» añade el veredicto: cumple o no cumple la meta.",
       "type": "object",
       "required": [
-        "label",
-        "before",
-        "after"
+        "label"
       ],
       "additionalProperties": false,
       "properties": {
         "label": {
           "$ref": "#/$defs/text"
         },
+        "value": {
+          "type": "number"
+        },
         "before": {
           "type": "number"
         },
         "after": {
+          "type": "number"
+        },
+        "target": {
           "type": "number"
         },
         "unit": {

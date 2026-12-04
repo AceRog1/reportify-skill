@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from html import escape
 
 from fmt import decimals_of, is_number, number, signed, with_unit
-from parts import chips, data_table, esc, pill
+from parts import chips, data_table, esc, pill, verdict
 
 SMALL_SAMPLE = 30
 FRAMED = {"chart", "table"}
@@ -26,10 +26,13 @@ class Context:
             text = text[part]
         return escape(text.format(**values) if values else text)
 
-    def num(self, value, decimals=None, unit=""):
+    def plain(self, value, decimals=None, unit=""):
         if value is None:
             return "—"
-        return escape(with_unit(number(value, self.lang, decimals), unit, self.lang))
+        return with_unit(number(value, self.lang, decimals), unit, self.lang)
+
+    def num(self, value, decimals=None, unit=""):
+        return escape(self.plain(value, decimals, unit))
 
 
 def is_numeric_column(values):
@@ -93,17 +96,30 @@ def kpi_delta(block, ctx):
 
 
 def kpi_card(item, ctx):
-    before, after, unit = item["before"], item["after"], item.get("unit", "")
-    decimals = item.get("decimals", decimals_of(before, after))
-    note = f'<div class="s">{esc(item["note"])}</div>' if item.get("note") else ""
+    unit = item.get("unit", "")
+    value = item.get("value", item.get("after"))
+    decimals = item.get("decimals", decimals_of(item.get("before"), value))
+    lines = ""
+    if "before" in item:
+        before = f'<span class="before">{ctx.t("kpi.before")} {ctx.num(item["before"], decimals, unit)}</span>'
+        lines += f'<div class="s">{before} {kpi_change(item, decimals, ctx)}</div>'
+    if "target" in item:
+        lines += f'<div class="s">{kpi_target(item, value, ctx)}</div>'
+    if item.get("note"):
+        lines += f'<div class="s">{esc(item["note"])}</div>'
     return (
         '<div class="kpi">'
         f'<div class="l">{esc(item["label"])}</div>'
-        f'<div class="v">{ctx.num(after, decimals, unit)}</div>'
-        f'<div class="s"><span class="before">{ctx.t("kpi.before")} {ctx.num(before, decimals, unit)}</span> '
-        f"{kpi_change(item, decimals, ctx)}</div>"
-        f"{note}</div>"
+        f'<div class="v">{ctx.num(value, decimals, unit)}</div>'
+        f"{lines}</div>"
     )
+
+
+def kpi_target(item, value, ctx):
+    target = ctx.plain(item["target"], unit=item.get("unit", ""))
+    if verdict(value, item["target"], item.get("better")) == "pass":
+        return f'<span class="ok">✓ {ctx.t("kpi.meets", target=target)}</span>'
+    return f'<span class="bad">✕ {ctx.t("kpi.misses", target=target)}</span>'
 
 
 def kpi_change(item, decimals, ctx):

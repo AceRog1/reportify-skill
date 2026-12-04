@@ -362,6 +362,24 @@ class ReviewCasesTest(ProblemAssertions):
         self.assertProblem(report_with({"type": ["note"]}), expected)
 
 
+class FigureTest(ProblemAssertions):
+    def figure(self, **item):
+        return {"type": "kpi-delta", "items": [{"label": "F1", **item}]}
+
+    def test_value_alone_passes(self):
+        self.assertEqual(validate(report_with(self.figure(value=0.86, target=0.85)), SPANISH), [])
+
+    def test_figure_without_numbers(self):
+        self.assertExactProblem(report_with(self.figure()), says("blocks[1].items[0]", "kpi_figure"))
+
+    def test_before_without_after(self):
+        self.assertExactProblem(report_with(self.figure(before=0.81)), says("blocks[1].items[0]", "kpi_figure"))
+
+    def test_value_and_change_together(self):
+        block = self.figure(value=0.86, before=0.81, after=0.86)
+        self.assertExactProblem(report_with(block), says("blocks[1].items[0]", "kpi_figure"))
+
+
 class CliEdgeCasesTest(CliCase):
     def test_missing_file_is_reported_without_traceback(self):
         result = self.run_cli("check", self.folder / "missing.json")

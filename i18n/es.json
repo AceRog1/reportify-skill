@@ -14,7 +14,9 @@
     "before": "antes",
     "better": "mejora",
     "worse": "empeora",
-    "same": "igual"
+    "same": "igual",
+    "meets": "cumple la meta de {target}",
+    "misses": "no cumple la meta de {target}"
   },
   "labels": {
     "section": "Sección",
@@ -101,6 +103,7 @@
     "column_unused": "ninguna fila tiene la clave «{key}». Revisa el nombre o añade el dato a las filas.",
     "not_here": "el bloque «{value}» no puede ir dentro de una section. Bloques válidos aquí: {options}.",
     "hero_fields": "el primer kpi-delta va en la cabecera y ahí no se usan {fields}. Quítalos; si quieres cifras con título, pon otro kpi-delta más abajo.",
-    "scatter_x_values": "en una dispersión cada punto ya trae su x: quita «x.values»."
+    "scatter_x_values": "en una dispersión cada punto ya trae su x: quita «x.values».",
+    "kpi_figure": "cada cifra lleva «value», o bien «before» y «after» juntos."
   }
 }

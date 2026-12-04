@@ -152,8 +152,14 @@
         "detail": { "type": "boolean" },
         "sample": { "$ref": "#/$defs/sample" },
         "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/column" } },
-        "rows": { "type": "array", "items": { "type": "object" } }
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } }
       }
+    },
+    "row": {
+      "description": "Una fila: cada clave es la «key» de una columna. «highlight» resalta la fila.",
+      "type": "object",
+      "properties": { "highlight": { "type": "boolean" } },
+      "additionalProperties": { "type": ["string", "number", "null"] }
     },
     "column": {
       "type": "object",

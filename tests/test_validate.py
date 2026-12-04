@@ -220,13 +220,13 @@ class SuggestionTest(ProblemAssertions):
 
 class SectionContentTest(ProblemAssertions):
     def test_section_rejects_tldr(self):
-        expected = says("blocks[1].blocks[0].type", "block_type", value="tldr", options=INNER_BLOCKS)
-        self.assertProblem(report_with(section(tldr())), expected)
+        expected = says("blocks[1].blocks[0].type", "not_here", value="tldr", options=INNER_BLOCKS)
+        self.assertExactProblem(report_with(section(tldr())), expected)
 
     def test_section_rejects_nested_section(self):
         inner = section({"type": "note", "text": "x"})
-        expected = says("blocks[1].blocks[0].type", "block_type", value="section", options=INNER_BLOCKS)
-        self.assertProblem(report_with(section(inner)), expected)
+        expected = says("blocks[1].blocks[0].type", "not_here", value="section", options=INNER_BLOCKS)
+        self.assertExactProblem(report_with(section(inner)), expected)
 
     def test_section_needs_blocks(self):
         self.assertExactProblem(report_with(section()), says("blocks[1].blocks", "min_items", n=1))
@@ -257,7 +257,7 @@ class NotAnObjectTest(ProblemAssertions):
         self.assertEqual(validate(None, SPANISH), [says("report", "type", expected="un objeto", got="null")])
 
 
-class CliTest(unittest.TestCase):
+class CliCase(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -275,6 +275,8 @@ class CliTest(unittest.TestCase):
     def render(self, content):
         return self.run_cli("render", self.write(content), "-o", self.output)
 
+
+class CliTest(CliCase):
     def test_render_of_invalid_report_fails_without_html(self):
         result = self.render(report_with(kpis(before="0.81")))
         self.assertEqual(result.returncode, 1)
@@ -323,6 +325,63 @@ class CliTest(unittest.TestCase):
         self.assertIn("no es JSON válido (línea 1, columna 13)", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.output.exists())
+
+
+
+class ReviewCasesTest(ProblemAssertions):
+    def test_decimals_must_be_a_whole_number(self):
+        expected = says("blocks[1].items[0].decimals", "type", expected="un entero", got="un número")
+        self.assertExactProblem(report_with(kpis(decimals=2.0)), expected)
+
+    def test_schema_and_meaning_problems_come_together(self):
+        report = report_with(line_chart([1, 2]), {"type": "note", "txt": "x"})
+        problems = validate(report, SPANISH)
+        self.assertTrue(any("txt" in problem for problem in problems))
+        self.assertIn(says("blocks[1].series[0].values", "series_length", count=2, expected=3), problems)
+
+    def test_table_cells_are_text_numbers_or_null(self):
+        expected = says("blocks[1].rows[0].a", "type", expected="texto / un número / null", got="true o false")
+        self.assertExactProblem(report_with(table(["a"], [{"a": True}])), expected)
+
+    def test_highlight_is_a_documented_row_flag(self):
+        self.assertEqual(validate(report_with(table(["a"], [{"a": 1, "highlight": True}])), SPANISH), [])
+
+    def test_header_figures_reject_fields_they_ignore(self):
+        expected = says("blocks[1]", "hero_fields", fields="title, detail")
+        self.assertExactProblem(report_with({**kpis(), "title": "Cifras", "detail": True}), expected)
+
+    def test_later_figures_keep_their_title(self):
+        self.assertEqual(validate(report_with(kpis(), {**kpis(), "title": "Más cifras"}), SPANISH), [])
+
+    def test_scatter_rejects_x_values(self):
+        chart = {**scatter([[1, 2]]), "x": {"values": ["a"]}}
+        self.assertExactProblem(report_with(chart), says("blocks[1].x.values", "scatter_x_values"))
+
+    def test_values_in_messages_are_written_as_json(self):
+        expected = says("blocks[1].type", "block_type", value='["note"]', options=TOP_LEVEL_BLOCKS)
+        self.assertProblem(report_with({"type": ["note"]}), expected)
+
+
+class CliEdgeCasesTest(CliCase):
+    def test_missing_file_is_reported_without_traceback(self):
+        result = self.run_cli("check", self.folder / "missing.json")
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_infinite_and_nan_numbers_are_refused(self):
+        for literal in ("1e400", "NaN", "Infinity"):
+            result = self.render('{"blocks": [{"type": "tldr", "headline": "x"}, ' + f'{{"type": "kpi-delta", "items": [{{"label": "a", "before": {literal}, "after": 1}}]}}]}}')
+            self.assertEqual(result.returncode, 1, literal)
+            self.assertNotIn("Traceback", result.stderr, literal)
+            self.assertFalse(self.output.exists(), literal)
+
+    def test_check_does_not_talk_about_html(self):
+        result = self.run_cli("check", self.write(report_with(kpis(before="0.81"))))
+        self.assertNotIn(SPANISH["cli"]["not_written"], result.stderr)
+
+    def test_huge_numbers_render(self):
+        result = self.render(report_with(kpis(before=1e30, after=1e22, decimals=6)))
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

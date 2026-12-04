@@ -7,7 +7,7 @@ from string import Template
 
 from blocks import Context, esc, is_small_sample, kpi_delta, render_block, sample_warning
 from theme import load_theme, theme_css
-from validate import validate
+from validate import blocks_with_paths, validate
 
 ROOT = Path(__file__).parent.parent
 ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
@@ -35,9 +35,15 @@ def first(blocks, kind):
 
 
 def every_block(blocks):
+    return [block for _, block in blocks_with_paths(blocks)]
+
+
+def visible_blocks(blocks):
     for block in blocks:
+        if block.get("detail"):
+            continue
         yield block
-        yield from block.get("blocks", [])
+        yield from (inner for inner in block.get("blocks", []) if not inner.get("detail"))
 
 
 def with_sample_caveats(blocks, ctx):
@@ -49,7 +55,7 @@ def with_sample_caveats(blocks, ctx):
     if not notes:
         return blocks
     blocks = copy.deepcopy(blocks)
-    existing = first(every_block(blocks), "caveats")
+    existing = first(visible_blocks(blocks), "caveats")
     if existing is None:
         return [*blocks, {"type": "caveats", "items": notes}]
     existing["items"] += notes
@@ -126,21 +132,44 @@ def hero(report, tldr, kpis, ctx):
     return f"{over}<h1>{esc(tldr['headline'])}</h1>{summary}{figures}"
 
 
+class NotFinite(ValueError):
+    pass
+
+
+def finite_float(text):
+    value = float(text)
+    if value in (float("inf"), float("-inf")):
+        raise NotFinite(text)
+    return value
+
+
+def refuse_constant(name):
+    raise NotFinite(name)
+
+
 def load_report(path):
+    messages = text_for("es")["cli"]
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        source = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        sys.exit(messages["unreadable"].format(path=path, reason=error))
+    try:
+        return json.loads(source, parse_float=finite_float, parse_constant=refuse_constant)
     except json.JSONDecodeError as error:
-        message = text_for("es")["cli"]["bad_json"]
-        sys.exit(message.format(path=path, line=error.lineno, column=error.colno, reason=error.msg))
+        sys.exit(messages["bad_json"].format(path=path, line=error.lineno, column=error.colno, reason=error.msg))
+    except NotFinite as error:
+        sys.exit(messages["bad_number"].format(path=path, value=error))
 
 
-def stop_if_invalid(report, path, text):
+def stop_if_invalid(report, path, text, footer=""):
     problems = validate(report, text)
     if not problems:
         return
     print(text["cli"]["problems"].format(path=path, count=len(problems)), file=sys.stderr)
     for problem in problems:
         print("  " + problem, file=sys.stderr)
+    if footer:
+        print(footer, file=sys.stderr)
     sys.exit(1)
 
 
@@ -157,11 +186,12 @@ def main():
 
     report = load_report(args.report)
     text = text_for(language(report))
-    stop_if_invalid(report, args.report, text)
     if args.command == "check":
+        stop_if_invalid(report, args.report, text)
         print(text["cli"]["valid"].format(path=args.report))
         return
-    args.out.write_text(render(report, args.theme), encoding="utf-8")
+    stop_if_invalid(report, args.report, text, text["cli"]["not_written"])
+    args.out.write_text(render(report, args.theme), encoding="utf-8", errors="replace")
     print(text["cli"]["ok"].format(path=args.out))
 
 

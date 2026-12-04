@@ -1,7 +1,21 @@
 {
-  "theme": { "label": "Tema", "auto": "Auto", "light": "Claro", "dark": "Oscuro" },
-  "nav": { "report": "Informe", "prev": "Versión anterior", "next": "Versión siguiente" },
-  "kpi": { "before": "antes", "better": "mejora", "worse": "empeora", "same": "igual" },
+  "theme": {
+    "label": "Tema",
+    "auto": "Auto",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "nav": {
+    "report": "Informe",
+    "prev": "Versión anterior",
+    "next": "Versión siguiente"
+  },
+  "kpi": {
+    "before": "antes",
+    "better": "mejora",
+    "worse": "empeora",
+    "same": "igual"
+  },
   "labels": {
     "section": "Sección",
     "kpi-delta": "Cifras clave",
@@ -13,7 +27,11 @@
     "caveats": "Advertencias",
     "next": "Siguientes pasos"
   },
-  "decisions": { "chosen": "elegida", "discarded": "descartada", "pending": "pendiente" },
+  "decisions": {
+    "chosen": "elegida",
+    "discarded": "descartada",
+    "pending": "pendiente"
+  },
   "detail": "Ver el detalle",
   "data": "Ver los datos",
   "small_sample": "Solo {n} {what}: orientativo.",
@@ -23,7 +41,10 @@
     "bad_json": "{path} no es JSON válido (línea {line}, columna {column}): {reason}.",
     "ok": "OK → {path}",
     "valid": "OK: {path} es válido",
-    "problems": "{path}: {count} problema(s). No se generó el HTML."
+    "problems": "{path}: {count} problema(s).",
+    "not_written": "No se generó el HTML.",
+    "unreadable": "No se pudo leer {path}: {reason}.",
+    "bad_number": "{path} tiene «{value}», que no es un número finito. Usa un número normal o null."
   },
   "types": {
     "string": "texto",
@@ -53,10 +74,13 @@
     "date": "«{value}» no es una fecha AAAA-MM-DD.",
     "tldr_missing": "falta el bloque tldr. Añade al principio {{\"type\": \"tldr\", \"headline\": \"…\"}}.",
     "tldr_repeated": "solo puede haber un tldr y este es el número {n}. Junta los dos en uno.",
-    "x_values_missing": "un gráfico «{kind}» necesita «x.values», con una etiqueta por punto.",
+    "x_values_missing": "un gráfico «{kind}» necesita «x.values» con una etiqueta por punto; ahora falta o está vacío.",
     "series_length": "tiene {count} valores y x.values tiene {expected}. Pon un valor por cada x (null si falta).",
     "scatter_point": "cada punto de una dispersión es [x, y], con dos números.",
     "line_point": "en un gráfico «{kind}» cada valor es un número o null, no una lista.",
-    "column_unused": "ninguna fila tiene la clave «{key}». Revisa el nombre o añade el dato a las filas."
+    "column_unused": "ninguna fila tiene la clave «{key}». Revisa el nombre o añade el dato a las filas.",
+    "not_here": "el bloque «{value}» no puede ir dentro de una section. Bloques válidos aquí: {options}.",
+    "hero_fields": "el primer kpi-delta va en la cabecera y ahí no se usan {fields}. Quítalos; si quieres cifras con título, pon otro kpi-delta más abajo.",
+    "scatter_x_values": "en una dispersión cada punto ya trae su x: quita «x.values»."
   }
 }

@@ -145,9 +145,11 @@ def table_cell(value, column, decimals, ctx):
 
 
 def chart_values(block):
+    values = []
     for series in block["series"]:
         for value in series["values"]:
-            yield from value if isinstance(value, list) else [value]
+            values.extend(value if isinstance(value, list) else [value])
+    return values
 
 
 def chart(block, ctx):

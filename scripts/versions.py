@@ -18,10 +18,13 @@ SLUG_LIMIT = 40
 NUMBERED_FOLDER = re.compile(r"(\d{4,})-")
 
 
+OWN_PATHS = ("REPORT.html", "HISTORY.html", FOLDER, ".gitignore")
+
+
 class ArchiveError(Exception):
-    def __init__(self, message, **values):
-        super().__init__(message)
-        self.message = message
+    def __init__(self, key, **values):
+        super().__init__(key)
+        self.key = key
         self.values = values
 
 
@@ -31,8 +34,11 @@ def now():
 
 def write_atomic(path, text):
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(text, encoding="utf-8", errors="replace")
-    os.replace(temporary, path)
+    try:
+        temporary.write_text(text, encoding="utf-8", errors="replace")
+        os.replace(temporary, path)
+    except OSError as error:
+        raise OSError(error.errno, error.strerror, str(path)) from error
 
 
 def run_git(folder, *args):
@@ -49,23 +55,22 @@ def find_project(start, explicit=False):
         raise ArchiveError("bad_project", path=start)
     top = run_git(start, "rev-parse", "--show-toplevel")
     in_git = top is not None
-    if explicit:
+    if explicit or not in_git:
         return start, in_git
-    top = Path(top) if in_git else None
+    top = Path(top)
     for folder in (start, *start.parents):
         if folder != Path.home() and (folder / FOLDER).is_dir():
-            return folder, in_git
+            return folder, True
         if folder == top:
             break
-    if in_git and top != Path.home():
-        return top, True
-    return start, in_git
+    return (start if top == Path.home() else top), True
 
 
 def git_state(root):
     commit = run_git(root, "rev-parse", "HEAD")
     branch = run_git(root, "rev-parse", "--abbrev-ref", "HEAD")
-    changes = run_git(root, "status", "--porcelain")
+    exclusions = [f":(exclude){path}" for path in OWN_PATHS]
+    changes = run_git(root, "status", "--porcelain", "--", ".", *exclusions)
     return {"commit": commit, "branch": branch, "dirty": bool(changes)}
 
 
@@ -99,8 +104,10 @@ def nav_for(entries, index, from_root):
     return {"version": version_label(entries[index]), "prev": previous, "next": following}
 
 
-def gitignore_key(line):
-    return line.strip().strip("/")
+def covers(line, entry):
+    rule = line.strip().lstrip("/")
+    wanted = entry.lstrip("/")
+    return rule == wanted or (wanted.endswith("/") and rule == wanted.rstrip("/"))
 
 
 def ensure_gitignore(root, in_git, track):
@@ -108,10 +115,10 @@ def ensure_gitignore(root, in_git, track):
         return []
     path = root / ".gitignore"
     content = path.read_bytes() if path.exists() else b""
-    present = {gitignore_key(line) for line in content.decode("utf-8", errors="replace").splitlines()}
-    if GITIGNORE_HEADER in present:
+    lines = [line.strip() for line in content.decode("utf-8", errors="replace").splitlines()]
+    if GITIGNORE_HEADER in lines:
         return []
-    missing = [entry for entry in IGNORED if gitignore_key(entry) not in present]
+    missing = [entry for entry in IGNORED if not any(covers(line, entry) for line in lines)]
     if not missing:
         return []
     separator = b"\n" if content and not content.endswith(b"\n") else b""
@@ -120,6 +127,10 @@ def ensure_gitignore(root, in_git, track):
     with path.open("ab") as file:
         file.write(separator + spacer + block.encode("utf-8"))
     return missing
+
+
+def is_entry(value):
+    return isinstance(value, dict) and isinstance(value.get("n"), int) and isinstance(value.get("id"), str)
 
 
 class Archive:
@@ -143,6 +154,8 @@ class Archive:
             saved = json.loads(self.config_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
             raise ArchiveError("bad_config_json", path=self.config_path, line=error.lineno)
+        except UnicodeDecodeError:
+            raise ArchiveError("not_utf8", path=self.config_path)
         if not isinstance(saved, dict):
             raise ArchiveError("bad_config_object", path=self.config_path)
         config = {**DEFAULT_CONFIG, **saved}
@@ -167,9 +180,12 @@ class Archive:
             if not line.strip():
                 continue
             try:
-                entries.append(json.loads(line))
+                entry = json.loads(line)
             except json.JSONDecodeError:
+                entry = None
+            if not is_entry(entry):
                 raise ArchiveError("bad_ledger", path=self.ledger, line=number)
+            entries.append(entry)
         return entries
 
     def save_entries(self, entries):
@@ -185,7 +201,7 @@ class Archive:
                     numbers.append(int(match.group(1)))
         return max(numbers, default=0) + 1
 
-    def new_entry(self, n, report, theme, git, created=None):
+    def new_entry(self, n, report, theme, git, replaced=None):
         headline = next(block["headline"] for block in report["blocks"] if block["type"] == "tldr")
         slug = slugify(report.get("slug") or headline)
         entry = {
@@ -193,7 +209,7 @@ class Archive:
             "n": n,
             "id": f"{n:04d}-{report['date']}-{slug}",
             "date": report["date"],
-            "created": created or now(),
+            "created": (replaced or {}).get("created") or now(),
             "headline": headline,
             "project": report.get("project"),
             "kind": report.get("kind", "change"),
@@ -201,7 +217,7 @@ class Archive:
             "theme": theme,
             "git": git,
         }
-        if created:
+        if replaced:
             entry["updated"] = now()
         return entry
 

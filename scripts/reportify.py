@@ -99,7 +99,7 @@ def render_and_publish(args, report, text):
     announce(text, publication.ignored, publication.notices)
 
 
-def initialize(args, text):
+def initialize(args):
     root, in_git = find_project(args.project or Path.cwd(), explicit=args.project is not None)
     archive = Archive(root)
     text = text_for(archive.config()["lang"])
@@ -133,13 +133,13 @@ def main():
     text = text_for(language(report))
     try:
         if args.command == "init":
-            initialize(args, text)
+            initialize(args)
         elif args.out:
             render_alone(args, report, text)
         else:
             render_and_publish(args, report, text)
     except ArchiveError as error:
-        fail(text, error.message, **error.values)
+        fail(text, error.key, **error.values)
     except OSError as error:
         fail(text, "io_error", path=error.filename or "?", reason=error.strerror or error)
 

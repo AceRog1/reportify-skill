@@ -49,7 +49,7 @@ def publish(report, root, in_git, theme=None, replace=False):
 
     replaced = entries[-1] if replace and entries else None
     if replaced:
-        entries[-1] = archive.new_entry(replaced["n"], report, theme, git, created=replaced.get("created"))
+        entries[-1] = archive.new_entry(replaced["n"], report, theme, git, replaced=replaced)
     else:
         if entries and archive.load_report(entries[-1]) == report:
             notices.append(("same_as_last", {"version": version_label(entries[-1])}))

@@ -59,11 +59,12 @@
     "bad_ledger": "{path}: line {line} is not valid JSON. Fix or delete it; the folders in reports/ are not touched.",
     "folder_taken": "{path} already exists. Move or delete it and try again.",
     "foreign_report": "There is already a {path} that reportify did not create. Rename or delete it and publish again.",
-    "io_error": "Could not write {path}: {reason}.",
+    "io_error": "Could not access {path}: {reason}.",
     "out_alone": "-o writes a standalone HTML: it cannot be combined with --replace or --project.",
     "stale_link": "Note: could not update the link in {version}: its folder or theme is missing, or its report.json is no longer valid.",
     "same_as_last": "Note: this is the same as {version}. To correct it, use --replace.",
-    "gitignore_failed": "Note: could not update .gitignore: {reason}."
+    "gitignore_failed": "Note: could not update .gitignore: {reason}.",
+    "not_utf8": "{path} is not saved as UTF-8. Save it as UTF-8, or delete it to go back to the defaults."
   },
   "types": {
     "string": "text",

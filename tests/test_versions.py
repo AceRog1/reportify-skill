@@ -89,6 +89,16 @@ class PublishTest(ProjectCase):
         entry = self.publish(SPANISH, in_git=True).entry
         self.assertEqual(set(entry["git"]), {"commit", "branch", "dirty"})
 
+    def test_reportify_files_do_not_make_the_tree_dirty(self):
+        self.make_git_repo()
+        self.publish(SPANISH, in_git=True)
+        self.assertFalse(self.publish(ENGLISH, in_git=True).entry["git"]["dirty"])
+
+    def test_other_changes_make_the_tree_dirty(self):
+        self.make_git_repo()
+        (self.root / "model.py").write_text("x = 1\n", encoding="utf-8")
+        self.assertTrue(self.publish(SPANISH, in_git=True).entry["git"]["dirty"])
+
     def test_publishing_the_same_report_twice_is_noticed(self):
         self.publish(SPANISH)
         notices = self.publish(SPANISH).notices
@@ -145,7 +155,7 @@ class DamagedArchiveTest(ProjectCase):
             ledger.write("{roto\n")
         with self.assertRaises(ArchiveError) as caught:
             self.publish(ENGLISH)
-        self.assertEqual(caught.exception.message, "bad_ledger")
+        self.assertEqual(caught.exception.key, "bad_ledger")
         self.assertEqual(caught.exception.values["line"], 2)
 
     def test_blank_ledger_lines_are_ignored(self):
@@ -154,13 +164,22 @@ class DamagedArchiveTest(ProjectCase):
             ledger.write("\n\n")
         self.assertEqual(self.publish(ENGLISH).entry["n"], 2)
 
+    def test_a_ledger_line_that_is_not_an_entry_is_reported(self):
+        for line in ("null", "{}", '{"n": "1", "id": "x"}'):
+            with self.subTest(line=line):
+                self.archive.init()
+                self.archive.ledger.write_text(line + "\n", encoding="utf-8")
+                with self.assertRaises(ArchiveError) as caught:
+                    self.publish(SPANISH)
+                self.assertEqual(caught.exception.key, "bad_ledger")
+
 
 class ConfigTest(ProjectCase):
     def assertRefused(self, config, message):
         self.write_config(config)
         with self.assertRaises(ArchiveError) as caught:
             self.publish(minimal("Uno"))
-        self.assertEqual(caught.exception.message, message)
+        self.assertEqual(caught.exception.key, message)
         self.assertFalse((self.root / "REPORT.html").exists())
 
     def test_broken_json(self):
@@ -177,6 +196,13 @@ class ConfigTest(ProjectCase):
 
     def test_track_as_text(self):
         self.assertRefused('{"track": "false"}', "bad_config_track")
+
+    def test_config_in_another_encoding(self):
+        self.archive.init()
+        self.archive.config_path.write_bytes('{"lang": "año"}'.encode("latin-1"))
+        with self.assertRaises(ArchiveError) as caught:
+            self.publish(minimal("Uno"))
+        self.assertEqual(caught.exception.key, "not_utf8")
 
     def test_config_language_fills_reports_without_one(self):
         self.write_config('{"lang": "en"}')
@@ -207,7 +233,7 @@ class ReplaceTest(ProjectCase):
         (self.archive.reports / "0001-2026-12-04-otro" / "nota.txt").write_text("x", encoding="utf-8")
         with self.assertRaises(ArchiveError) as caught:
             self.publish(minimal("Otro", date="2026-12-04"), replace=True)
-        self.assertEqual(caught.exception.message, "folder_taken")
+        self.assertEqual(caught.exception.key, "folder_taken")
 
     def test_replace_without_versions_creates_the_first(self):
         self.assertEqual(self.publish(SPANISH, replace=True).entry["n"], 1)
@@ -218,7 +244,7 @@ class RootReportTest(ProjectCase):
         (self.root / "REPORT.html").write_text("<h1>Mío</h1>", encoding="utf-8")
         with self.assertRaises(ArchiveError) as caught:
             self.publish(SPANISH)
-        self.assertEqual(caught.exception.message, "foreign_report")
+        self.assertEqual(caught.exception.key, "foreign_report")
         self.assertEqual((self.root / "REPORT.html").read_text(encoding="utf-8"), "<h1>Mío</h1>")
 
     def test_reportify_overwrites_its_own_report(self):
@@ -246,6 +272,11 @@ class GitignoreTest(ProjectCase):
         self.make_git_repo()
         (self.root / ".gitignore").write_text("REPORT.html\n.reportify\n", encoding="utf-8")
         self.assertEqual(self.publish(SPANISH, in_git=True).ignored, ["/HISTORY.html"])
+
+    def test_a_folder_only_rule_does_not_cover_a_file(self):
+        self.make_git_repo()
+        (self.root / ".gitignore").write_text("HISTORY.html/\n", encoding="utf-8")
+        self.assertIn("/HISTORY.html", self.publish(SPANISH, in_git=True).ignored)
 
     def test_lines_the_user_removed_are_not_added_back(self):
         self.make_git_repo()
@@ -294,10 +325,16 @@ class ProjectRootTest(ProjectCase):
     def test_outside_git_the_folder_itself_is_the_project(self):
         self.assertEqual(find_project(self.root), (self.root, False))
 
+    def test_outside_git_an_archive_higher_up_is_not_used(self):
+        (self.root / ".reportify").mkdir()
+        inner = self.root / "docs" / "proyecto"
+        inner.mkdir(parents=True)
+        self.assertEqual(find_project(inner), (inner, False))
+
     def test_a_missing_folder_is_refused(self):
         with self.assertRaises(ArchiveError) as caught:
             find_project(self.root / "no-existe")
-        self.assertEqual(caught.exception.message, "bad_project")
+        self.assertEqual(caught.exception.key, "bad_project")
 
     def test_a_folder_name_ending_in_a_space_is_kept(self):
         spaced = self.root / "proyecto "

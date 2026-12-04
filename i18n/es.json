@@ -59,11 +59,12 @@
     "bad_ledger": "{path}: la línea {line} no es JSON válido. Corrígela o bórrala; las carpetas de reports/ no se tocan.",
     "folder_taken": "Ya existe {path}. Muévela o bórrala y vuelve a intentarlo.",
     "foreign_report": "Ya hay un {path} que no generó reportify. Renómbralo o bórralo y vuelve a publicar.",
-    "io_error": "No se pudo escribir {path}: {reason}.",
+    "io_error": "No se pudo acceder a {path}: {reason}.",
     "out_alone": "-o genera un HTML suelto: no se combina con --replace ni con --project.",
     "stale_link": "Aviso: no se pudo actualizar el enlace de {version}: falta su carpeta, su tema o su report.json ya no es válido.",
     "same_as_last": "Aviso: es igual a {version}. Si querías corregirla, usa --replace.",
-    "gitignore_failed": "Aviso: no se pudo actualizar .gitignore: {reason}."
+    "gitignore_failed": "Aviso: no se pudo actualizar .gitignore: {reason}.",
+    "not_utf8": "{path} no está guardado en UTF-8. Guárdalo en UTF-8 o bórralo para volver a los valores por defecto."
   },
   "types": {
     "string": "texto",

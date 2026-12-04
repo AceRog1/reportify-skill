@@ -71,6 +71,9 @@
           "$ref": "#/$defs/checks"
         },
         {
+          "$ref": "#/$defs/code"
+        },
+        {
           "$ref": "#/$defs/cards"
         },
         {
@@ -106,6 +109,9 @@
         },
         {
           "$ref": "#/$defs/checks"
+        },
+        {
+          "$ref": "#/$defs/code"
         },
         {
           "$ref": "#/$defs/cards"
@@ -1022,6 +1028,47 @@
         },
         "evidence": {
           "description": "Cómo se comprobó o qué se vio: un comando, un archivo, una cifra.",
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "code": {
+      "description": "Un fragmento de código, un diff o una salida de consola, con botón de copiar. Con «detail» queda plegado.",
+      "type": "object",
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "code"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "lead": {
+          "$ref": "#/$defs/text"
+        },
+        "detail": {
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "code",
+            "diff",
+            "console"
+          ],
+          "default": "code"
+        },
+        "file": {
+          "description": "Ruta del archivo o comando que lo produjo.",
+          "$ref": "#/$defs/text"
+        },
+        "text": {
           "$ref": "#/$defs/text"
         }
       }

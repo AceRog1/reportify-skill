@@ -133,6 +133,15 @@ function initCharts() {
   paintCharts();
 }
 
+function copyCode(button) {
+  const text = button.closest(".code").querySelector("pre").textContent;
+  const label = button.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    button.textContent = button.dataset.done;
+    setTimeout(() => { button.textContent = label; }, 1500);
+  });
+}
+
 let beforePrint = null;
 
 function preparePrint() {
@@ -153,6 +162,9 @@ function restoreAfterPrint() {
 
 document.querySelectorAll("[data-choice-button]").forEach(button => {
   button.addEventListener("click", () => setTheme(button.dataset.choiceButton));
+});
+document.querySelectorAll("[data-copy]").forEach(button => {
+  button.addEventListener("click", () => copyCode(button));
 });
 document.querySelectorAll("details").forEach(details => details.addEventListener("toggle", resizeCharts));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintCharts);

@@ -7,6 +7,7 @@ from plots import PLOTS
 
 FRAMED = {"chart", "table", "matrix"}
 NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
+DIFF_LINE = {"+": "add", "-": "del", "@": "hunk"}
 DECISION_STATUS = {
     "chosen": ("good", "✓"),
     "discarded": ("bad", "✕"),
@@ -259,6 +260,20 @@ def check(item, state, ctx):
     return f'<li><div class="what">{mark}<b>{esc(item["check"])}</b></div>{evidence}</li>'
 
 
+def code(block, ctx):
+    kind = block.get("kind", "code")
+    name = f"<code>{esc(block['file'])}</code>" if block.get("file") else ctx.t("code." + kind)
+    lines = block["text"].split("\n")
+    text = "\n".join(diff_line(line) for line in lines) if kind == "diff" else esc(block["text"])
+    copy = f'<button type="button" data-copy data-done="{ctx.t("code.copied")}">{ctx.t("code.copy")}</button>'
+    return f'<div class="code"><div class="bar"><span>{name}</span>{copy}</div><pre>{text}</pre></div>'
+
+
+def diff_line(line):
+    css = DIFF_LINE.get(line[:1]) if not line.startswith(("+++", "---")) else None
+    return f'<span class="{css}">{esc(line)}</span>' if css else esc(line)
+
+
 def decisions(block, ctx):
     items = "".join(decision(item, ctx) for item in block["items"])
     return f'<ol class="decisions">{items}</ol>'
@@ -303,6 +318,7 @@ BLOCKS = {
     "matrix": matrix,
     "steps": steps,
     "checks": checks,
+    "code": code,
     "cards": cards,
     "note": note,
     "decisions": decisions,

@@ -30,7 +30,8 @@
     "next": "Next steps",
     "matrix": "Matrix",
     "steps": "Steps",
-    "checks": "Checks"
+    "checks": "Checks",
+    "code": "Code"
   },
   "decisions": {
     "chosen": "chosen",
@@ -160,5 +161,12 @@
       "fail": "{n} failed",
       "na": "{n} not run"
     }
+  },
+  "code": {
+    "code": "Code",
+    "diff": "Diff",
+    "console": "Console",
+    "copy": "Copy",
+    "copied": "Copied"
   }
 }

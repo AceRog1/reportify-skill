@@ -14,7 +14,7 @@ CLI = ROOT / "scripts" / "reportify.py"
 SPANISH = json.loads((ROOT / "i18n" / "es.json").read_text(encoding="utf-8"))
 ENGLISH = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
-NEW_BLOCKS = "matrix, steps, checks"
+NEW_BLOCKS = "matrix, steps, checks, code"
 TOP_LEVEL_BLOCKS = f"tldr, section, kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 INNER_BLOCKS = f"kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"

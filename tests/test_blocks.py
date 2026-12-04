@@ -460,6 +460,49 @@ class ChecksTest(PageTest):
         self.assertNotIn(MARKUP, html)
         self.assertEqual(html.count(ESCAPED), 2)
 
+class CodeTest(PageTest):
+    def block(self, text="print(1)", lang="es", **fields):
+        return self.only_block(self.page({"type": "code", "text": text, **fields}, lang=lang), "code")
+
+    def test_text_is_kept_line_by_line(self):
+        self.assertIn("<pre>def f():\n    return 1</pre>", self.block("def f():\n    return 1"))
+
+    def test_copy_button(self):
+        block = self.block()
+        self.assertIn("data-copy", block)
+        self.assertIn(SPANISH["code"]["copy"], block)
+        self.assertIn(f'data-done="{SPANISH["code"]["copied"]}"', block)
+
+    def test_file_name_replaces_the_kind(self):
+        block = self.block(file="scripts/page.py")
+        self.assertIn("<code>scripts/page.py</code>", block)
+        self.assertNotIn(f'<span>{SPANISH["code"]["code"]}</span>', block)
+
+    def test_kind_names_the_box(self):
+        self.assertIn(f'<span>{SPANISH["code"]["console"]}</span>', self.block(kind="console"))
+
+    def test_diff_marks_added_and_removed_lines(self):
+        diff = "--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-old\n+new\n same"
+        block = self.block(diff, kind="diff")
+        self.assertIn('<span class="del">-old</span>', block)
+        self.assertIn('<span class="add">+new</span>', block)
+        self.assertIn('<span class="hunk">@@ -1 +1 @@</span>', block)
+        self.assertNotIn('<span class="add">+++', block)
+        self.assertNotIn('<span class="del">---', block)
+
+    def test_plus_signs_are_plain_outside_a_diff(self):
+        self.assertNotIn('class="add"', self.block("+1"))
+
+    def test_detail_folds_it(self):
+        self.assertIn("<details", self.block(detail=True))
+
+    def test_code_is_escaped(self):
+        for kind in ("code", "diff"):
+            with self.subTest(kind=kind):
+                block = self.block("+" + MARKUP, kind=kind, file=MARKUP)
+                self.assertNotIn(MARKUP, block)
+                self.assertEqual(block.count(ESCAPED), 2)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

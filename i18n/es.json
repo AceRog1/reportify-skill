@@ -17,7 +17,8 @@
     "same": "igual",
     "meets": "cumple la meta de {target}",
     "misses": "no cumple la meta de {target}",
-    "unsure": "pasa la meta de {target}, pero su margen no"
+    "unsure": "pasa la meta de {target}, pero su margen no",
+    "range": "margen {low}–{high}"
   },
   "labels": {
     "section": "Sección",

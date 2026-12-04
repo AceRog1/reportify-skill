@@ -66,13 +66,22 @@ def check_figures(block, path, problems):
         half = ("before" in item) != ("after" in item)
         if half or alone == pair:
             problems.add(f"{path}.items[{i}]", "kpi_figure")
+        else:
+            check_range(item, item.get("value", item.get("after")), f"{path}.items[{i}]", problems)
+
+
+def check_range(item, value, path, problems):
+    if "range" in item:
+        low, high = item["range"]
+        if not low <= value <= high:
+            problems.add(f"{path}.range", "range_order", low=low, high=high, value=value)
 
 
 def check_chart(block, path, problems):
     kind = block["chart"]
     by_rows = ROW_CHARTS.get(kind)
     used = {"rows", *by_rows["fields"]} if by_rows else SERIES_FIELDS
-    for key in block.keys() - CHART_FIELDS - used:
+    for key in sorted(block.keys() - CHART_FIELDS - used):
         problems.add(f"{path}.{key}", "unused_here", key=key, kind=kind)
     data = "rows" if by_rows else "series"
     if data not in block:
@@ -96,10 +105,8 @@ def check_rows(block, spec, path, problems):
             problems.add(row_path, "required", key=key)
         for key in sorted(row.keys() - spec["needs"] - spec["extras"] - {"label"}):
             problems.add(f"{row_path}.{key}", "unused_here", key=key, kind=block["chart"])
-        if "value" in row and "range" in row:
-            low, high = row["range"]
-            if not low <= row["value"] <= high:
-                problems.add(f"{row_path}.range", "range_order", low=low, high=high, value=row["value"])
+        if "value" in row:
+            check_range(row, row["value"], row_path, problems)
 
 
 def check_bars(block, path, problems):

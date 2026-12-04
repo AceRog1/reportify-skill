@@ -242,7 +242,7 @@ table.sort th.n button{flex-direction:row-reverse}
   .code pre{max-height:none;white-space:pre-wrap}
   .topbar{position:static;border:none;background:none;backdrop-filter:none}
   section.block{border:none;padding:8px 0;margin:10px 0;background:none}
-  .kpi,.card,.frame,.notice,.decisions li,.stepcards li{break-inside:avoid}
+  .kpi,.card,.frame,.notice,.decisions li,.stepcards li,.checks li,.plot,.code{break-inside:avoid}
   .num,h2,h3{break-after:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

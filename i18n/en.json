@@ -17,7 +17,8 @@
     "same": "same",
     "meets": "meets the {target} target",
     "misses": "misses the {target} target",
-    "unsure": "passes the {target} target, but its margin does not"
+    "unsure": "passes the {target} target, but its margin does not",
+    "range": "margin {low}–{high}"
   },
   "labels": {
     "section": "Section",

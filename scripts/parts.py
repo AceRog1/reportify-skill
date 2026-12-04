@@ -58,6 +58,15 @@ def chips(texts):
     return '<div class="chips">' + "".join(f'<span class="chip">{esc(text)}</span>' for text in texts) + "</div>"
 
 
+def figure_notes(block, ctx):
+    notes = ""
+    if block.get("caption"):
+        notes += f'<p class="caption">{esc(block["caption"])}</p>'
+    if block.get("source"):
+        notes += f'<p class="caption">{ctx.t("source")}: <code>{esc(block["source"])}</code></p>'
+    return notes
+
+
 def data_table(headers, rows, numeric, highlighted=(), sort_keys=None):
     def cell(tag, content, i, key=None):
         css = ' class="n"' if numeric[i] else ""

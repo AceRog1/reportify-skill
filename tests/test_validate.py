@@ -435,6 +435,10 @@ class FigureTest(ProblemAssertions):
     def test_before_without_after(self):
         self.assertExactProblem(report_with(self.figure(before=0.81)), says("blocks[1].items[0]", "kpi_figure"))
 
+    def test_margin_must_contain_the_figure(self):
+        expected = says("blocks[1].items[0].range", "range_order", low=97, high=99, value=0.86)
+        self.assertExactProblem(report_with(self.figure(value=0.86, range=[97, 99])), expected)
+
     def test_value_and_change_together(self):
         block = self.figure(value=0.86, before=0.81, after=0.86)
         self.assertExactProblem(report_with(block), says("blocks[1].items[0]", "kpi_figure"))

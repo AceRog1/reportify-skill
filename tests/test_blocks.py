@@ -556,6 +556,42 @@ class TableToolsTest(PageTest):
         html = self.page(block)
         self.assertNotIn(MARKUP, html)
 
+class ViewsTest(PageTest):
+    def views(self, **fields):
+        first = {"type": "table", "title": "Solo PDF", "columns": [{"key": "a", "label": "A"}], "rows": [{"a": 1}]}
+        second = {"type": "table", "columns": [{"key": "a", "label": "A"}], "rows": [{"a": 2}], "sample": {"n": 4, "what": "casos"}}
+        views = [{"label": "PDF", "block": first}, {"label": "Imagen", "block": second}]
+        return {"type": "views", "by": "Tipo", "views": views, **fields}
+
+    def test_one_pill_per_view_and_the_first_is_pressed(self):
+        block = self.only_block(self.page(self.views()), "views")
+        self.assertIn('<span class="lab">Tipo</span>', block)
+        self.assertIn('<button type="button" aria-pressed="true">PDF</button>', block)
+        self.assertIn('<button type="button" aria-pressed="false">Imagen</button>', block)
+
+    def test_only_the_first_view_is_visible(self):
+        block = self.only_block(self.page(self.views()), "views")
+        self.assertEqual(block.count('<div class="view">'), 1)
+        self.assertEqual(block.count('<div class="view" hidden>'), 1)
+
+    def test_each_view_renders_its_block_with_its_title(self):
+        block = self.only_block(self.page(self.views()), "views")
+        self.assertIn("<h3>Solo PDF</h3>", block)
+        self.assertEqual(block.count('<table class="data">'), 2)
+
+    def test_views_inside_a_section_get_a_frame(self):
+        html = self.page({"type": "section", "blocks": [self.views()]})
+        self.assertIn('<div class="sub frame" data-block="views">', html)
+
+    def test_small_sample_inside_a_view_reaches_the_caveats(self):
+        html = self.page(self.views())
+        self.assertIn(small_sample(4, "casos"), self.only_block(html, "caveats"))
+
+    def test_labels_are_escaped(self):
+        block = self.views(by=MARKUP)
+        block["views"][0]["label"] = MARKUP
+        self.assertNotIn(MARKUP, self.page(block))
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

@@ -15,16 +15,20 @@ def is_point(value):
     return isinstance(value, list) and len(value) == 2 and all(is_number(v) for v in value)
 
 
-def blocks_with_paths(blocks):
+def blocks_with_paths(blocks, prefix="blocks"):
     for i, block in enumerate(blocks):
-        if not isinstance(block, dict):
-            continue
-        yield f"blocks[{i}]", block
-        inner_blocks = block.get("blocks") if block.get("type") == "section" else None
-        if isinstance(inner_blocks, list):
-            for j, inner in enumerate(inner_blocks):
-                if isinstance(inner, dict):
-                    yield f"blocks[{i}].blocks[{j}]", inner
+        if isinstance(block, dict):
+            yield f"{prefix}[{i}]", block
+            yield from inner_blocks(block, f"{prefix}[{i}]")
+
+
+def inner_blocks(block, path):
+    if block.get("type") == "section" and isinstance(block.get("blocks"), list):
+        yield from blocks_with_paths(block["blocks"], f"{path}.blocks")
+    if block.get("type") == "views" and isinstance(block.get("views"), list):
+        for i, view in enumerate(block["views"]):
+            if isinstance(view, dict) and isinstance(view.get("block"), dict):
+                yield f"{path}.views[{i}].block", view["block"]
 
 
 def check_meaning(report, checker, problems):

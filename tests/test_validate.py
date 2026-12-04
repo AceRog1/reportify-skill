@@ -14,7 +14,7 @@ CLI = ROOT / "scripts" / "reportify.py"
 SPANISH = json.loads((ROOT / "i18n" / "es.json").read_text(encoding="utf-8"))
 ENGLISH = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
-NEW_BLOCKS = "matrix, steps, checks, code"
+NEW_BLOCKS = "matrix, steps, checks, code, views"
 TOP_LEVEL_BLOCKS = f"tldr, section, kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 INNER_BLOCKS = f"kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
@@ -378,6 +378,34 @@ class MatrixProblemsTest(ProblemAssertions):
     def test_unknown_state(self):
         expected = says("blocks[1].rows[0].cells[1]", "enum", value="ok", options="pass, doubt, fail, na")
         self.assertProblem(report_with(self.matrix(["pass", "ok"])), expected)
+
+
+class ViewsProblemsTest(ProblemAssertions):
+    def views(self, *blocks):
+        return {"type": "views", "views": [{"label": f"vista {i}", "block": block} for i, block in enumerate(blocks)]}
+
+    def test_views_pass(self):
+        block = self.views(table(["a"], [{"a": 1}]), line_chart([1, 2, 3]))
+        self.assertEqual(validate(report_with(block), SPANISH), [])
+
+    def test_views_need_at_least_two(self):
+        block = self.views(table(["a"], [{"a": 1}]))
+        self.assertExactProblem(report_with(block), says("blocks[1].views", "min_items", n=2))
+
+    def test_views_only_hold_charts_tables_and_matrices(self):
+        block = self.views({"type": "note", "text": "x"}, table(["a"], [{"a": 1}]))
+        expected = says("blocks[1].views[0].block.type", "not_here", value="note", options="chart, table, matrix")
+        self.assertExactProblem(report_with(block), expected)
+
+    def test_meaning_checks_go_inside_views(self):
+        block = self.views(line_chart([1, 2]), table(["a"], [{"a": 1}]))
+        expected = says("blocks[1].views[0].block.series[0].values", "series_length", count=2, expected=3)
+        self.assertExactProblem(report_with(block), expected)
+
+    def test_meaning_checks_go_inside_views_in_sections(self):
+        block = section(self.views(scatter([5]), table(["a"], [{"a": 1}])))
+        expected = says("blocks[1].blocks[0].views[0].block.series[0].values[0]", "scatter_point")
+        self.assertExactProblem(report_with(block), expected)
 
 
 class TableCellTest(ProblemAssertions):

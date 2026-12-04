@@ -5,7 +5,7 @@ from fmt import decimals_of, is_number, number, with_unit
 from parts import SMALL_SAMPLE, STATES, change_mark, chips, data_table, esc, legend, pill, state_pill, verdict
 from plots import PLOTS
 
-FRAMED = {"chart", "table", "matrix"}
+FRAMED = {"chart", "table", "matrix", "views"}
 NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
 DIFF_LINE = {"+": "add", "-": "del", "@": "hunk"}
 DECISION_STATUS = {
@@ -248,6 +248,24 @@ def matrix_row(row, columns, ctx):
     return f'<div class="mrow"><span class="{css}">{esc(row["label"])}{tags}</span>{cells}</div>'
 
 
+def views(block, ctx):
+    name = esc(block.get("by", ""))
+    buttons = "".join(
+        f'<button type="button" aria-pressed="{"false" if i else "true"}">{esc(view["label"])}</button>'
+        for i, view in enumerate(block["views"])
+    )
+    panels = "".join(view_panel(view, i, ctx) for i, view in enumerate(block["views"]))
+    pills = f'<div class="pills" role="group" aria-label="{name}"><span class="lab">{name}</span>{buttons}</div>'
+    return f'<div class="views">{pills}{panels}</div>'
+
+
+def view_panel(view, index, ctx):
+    inner = view["block"]
+    hidden = " hidden" if index else ""
+    name = f'<p class="viewname">{esc(view["label"])}</p>'
+    return f'<div class="view"{hidden}>{name}{heading(inner, "h3")}{body_of(inner, ctx)}</div>'
+
+
 def steps(block, ctx):
     return f'<ol class="stepcards">{"".join(step(item, ctx) for item in block["items"])}</ol>'
 
@@ -336,6 +354,7 @@ BLOCKS = {
     "table": table,
     "chart": chart,
     "matrix": matrix,
+    "views": views,
     "steps": steps,
     "checks": checks,
     "code": code,

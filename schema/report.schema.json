@@ -74,6 +74,9 @@
           "$ref": "#/$defs/code"
         },
         {
+          "$ref": "#/$defs/views"
+        },
+        {
           "$ref": "#/$defs/cards"
         },
         {
@@ -112,6 +115,9 @@
         },
         {
           "$ref": "#/$defs/code"
+        },
+        {
+          "$ref": "#/$defs/views"
         },
         {
           "$ref": "#/$defs/cards"
@@ -1093,6 +1099,72 @@
           "$ref": "#/$defs/text"
         }
       }
+    },
+    "views": {
+      "description": "Varias vistas del mismo cuadro: píldoras para cambiar de grupo o de medida. Se ve una a la vez.",
+      "type": "object",
+      "required": [
+        "type",
+        "views"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "views"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "lead": {
+          "$ref": "#/$defs/text"
+        },
+        "detail": {
+          "type": "boolean"
+        },
+        "by": {
+          "description": "Rótulo de las píldoras: «Tipo», «Medida».",
+          "$ref": "#/$defs/text"
+        },
+        "views": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/view"
+          }
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": [
+        "label",
+        "block"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "block": {
+          "$ref": "#/$defs/view-block"
+        }
+      }
+    },
+    "view-block": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/chart"
+        },
+        {
+          "$ref": "#/$defs/table"
+        },
+        {
+          "$ref": "#/$defs/matrix"
+        }
+      ]
     },
     "tags": {
       "type": "array",

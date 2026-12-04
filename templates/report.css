@@ -64,6 +64,12 @@ h2 + .chips,h3 + .chips{margin:6px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .chip{font-size:12px;color:var(--ink2);background:var(--wash);border-radius:var(--r-pill);padding:2px 8px}
 
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.pills .lab{font-size:12.5px;color:var(--ink2);margin-right:4px}
+.pills .lab:empty{display:none}
+.view{margin-top:10px}
+.viewname{display:none;margin:0 0 4px;font-weight:650}
+
 .chart{width:100%;height:320px;margin-top:8px}
 .chart.failed{height:auto;padding:14px 16px;background:var(--wash);border-radius:var(--r-small);color:var(--ink2);font-size:13.5px}
 
@@ -225,7 +231,8 @@ table.sort th.n button{flex-direction:row-reverse}
 @media print{
   body{background:none;font-size:12px}
   .wrap{max-width:none;padding:0}
-  .topbar .theme,.code button,.tools{display:none}
+  .topbar .theme,.code button,.tools,.pills{display:none}
+  .viewname{display:block}
   .code pre{max-height:none;white-space:pre-wrap}
   .topbar{position:static;border:none;background:none;backdrop-filter:none}
   section.block{border:none;padding:8px 0;margin:10px 0;background:none}

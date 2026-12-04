@@ -133,6 +133,14 @@ function initCharts() {
   paintCharts();
 }
 
+function showView(views, index) {
+  views.querySelectorAll(":scope > .pills button").forEach((button, i) => {
+    button.setAttribute("aria-pressed", i === index);
+  });
+  views.querySelectorAll(":scope > .view").forEach((view, i) => { view.hidden = i !== index; });
+  resizeCharts();
+}
+
 function plainText(text) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
@@ -172,8 +180,10 @@ let beforePrint = null;
 
 function preparePrint() {
   const closed = [...document.querySelectorAll("details:not([open])")];
-  beforePrint = { choice: root.dataset.choice, closed };
+  const hidden = [...document.querySelectorAll(".view[hidden]")];
+  beforePrint = { choice: root.dataset.choice, closed, hidden };
   closed.forEach(details => { details.open = true; });
+  hidden.forEach(view => { view.hidden = false; });
   setTheme("light", false);
   resizeCharts();
 }
@@ -181,6 +191,7 @@ function preparePrint() {
 function restoreAfterPrint() {
   if (!beforePrint) return;
   beforePrint.closed.forEach(details => { details.open = false; });
+  beforePrint.hidden.forEach(view => { view.hidden = true; });
   setTheme(beforePrint.choice, false);
   resizeCharts();
   beforePrint = null;
@@ -188,6 +199,11 @@ function restoreAfterPrint() {
 
 document.querySelectorAll("[data-choice-button]").forEach(button => {
   button.addEventListener("click", () => setTheme(button.dataset.choiceButton));
+});
+document.querySelectorAll(".views").forEach(views => {
+  views.querySelectorAll(":scope > .pills button").forEach((button, index) => {
+    button.addEventListener("click", () => showView(views, index));
+  });
 });
 document.querySelectorAll("table.sort th button").forEach(button => {
   button.addEventListener("click", () => sortTable(button.parentNode));

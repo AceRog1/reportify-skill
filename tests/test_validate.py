@@ -17,6 +17,7 @@ EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encodi
 TOP_LEVEL_BLOCKS = "tldr, section, kpi-delta, chart, table, cards, note, decisions, caveats, next"
 INNER_BLOCKS = "kpi-delta, chart, table, cards, note, decisions, caveats, next"
 REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
+CHART_KINDS = "line, bar, scatter, dots"
 
 
 def tldr(**fields):
@@ -201,7 +202,7 @@ class SuggestionTest(ProblemAssertions):
 
     def test_misspelled_enum_value(self):
         block = {**line_chart([1, 2, 3]), "chart": "lines"}
-        expected = says("blocks[1].chart", "enum", value="lines", options="line, bar, scatter") + suggests("line")
+        expected = says("blocks[1].chart", "enum", value="lines", options=CHART_KINDS) + suggests("line")
         self.assertExactProblem(report_with(block), expected)
 
     def test_misspelled_decision_status(self):

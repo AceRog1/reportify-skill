@@ -1,0 +1,134 @@
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from plots import Scale
+from test_blocks import ENGLISH, ESCAPED, MARKUP, SPANISH, PageTest
+from test_validate import ProblemAssertions, report_with, says
+from validate import validate
+
+
+def dots(*rows, **fields):
+    rows = rows or ({"label": "A", "value": 97.2},)
+    return {"type": "chart", "chart": "dots", "rows": list(rows), **fields}
+
+
+class ScaleTest(unittest.TestCase):
+    def test_bounds_are_round_and_cover_the_numbers(self):
+        scale = Scale([84, 97.2, 99.2, 90])
+        self.assertEqual((scale.low, scale.high), (80, 100))
+        self.assertEqual(scale.ticks(), [80, 85, 90, 95, 100])
+
+    def test_small_numbers_keep_their_steps(self):
+        self.assertEqual(Scale([0.81, 0.86]).ticks(), [0.81, 0.82, 0.83, 0.84, 0.85, 0.86])
+
+    def test_positions_are_percentages_of_the_axis(self):
+        scale = Scale([80, 100])
+        self.assertEqual(scale.at(90), "--x:50.00%")
+        self.assertEqual(scale.between(85, 95), "--x:25.00%;--w:50.00%")
+
+    def test_a_single_number_still_has_an_axis(self):
+        scale = Scale([5])
+        self.assertLess(scale.low, scale.high)
+
+
+class DotsTest(PageTest):
+    def chart(self, *rows, lang="es", **fields):
+        return self.only_block(self.page(dots(*rows, **fields), lang=lang), "chart")
+
+    def test_one_row_per_option_with_its_value(self):
+        block = self.chart({"label": "A", "value": 97.2}, {"label": "B", "value": 89.2}, unit="%")
+        self.assertEqual(block.count('class="dot '), 2)
+        self.assertIn('<div class="pval">97,2 %</div>', block)
+
+    def test_target_line_is_labelled(self):
+        block = self.chart(unit="%", target=90)
+        self.assertIn(SPANISH["plot"]["target"].format(value="90 %"), block)
+        self.assertIn('class="line"', block)
+
+    def test_verdict_goes_before_the_name(self):
+        rows = [
+            {"label": "seguro", "value": 97, "range": [94, 99]},
+            {"label": "justo", "value": 92, "range": [89, 95]},
+            {"label": "corto", "value": 84, "range": [79, 88]},
+        ]
+        block = self.chart(*rows, target=90)
+        for symbol, name in (("✓", "seguro"), ("≈", "justo"), ("✕", "corto")):
+            self.assertRegex(block, rf"{symbol}</span> {name}</div>")
+
+    def test_lower_is_better_flips_the_verdict(self):
+        block = self.chart({"label": "rápido", "value": 2}, target=5, better="lower")
+        self.assertRegex(block, r"✓</span> rápido")
+
+    def test_without_target_there_is_no_verdict(self):
+        block = self.chart()
+        self.assertNotIn("✓", block)
+        self.assertNotIn('class="line"', block)
+
+    def test_range_draws_the_margin(self):
+        block = self.chart({"label": "A", "value": 97, "range": [94, 99]})
+        self.assertIn('class="span "', block)
+        self.assertIn(SPANISH["plot"]["range"], block)
+
+    def test_roles_are_explained_in_the_legend(self):
+        block = self.chart({"label": "A", "value": 1, "role": "main"}, {"label": "B", "value": 2})
+        self.assertIn('class="dot main"', block)
+        self.assertIn(SPANISH["plot"]["main"], block)
+        self.assertIn(SPANISH["plot"]["other"], block)
+        self.assertNotIn(SPANISH["plot"]["backup"], block)
+
+    def test_data_table_has_the_same_figures(self):
+        block = self.chart({"label": "A", "value": 97.2, "range": [94.4, 98.6], "note": "0,25 s"}, target=90)
+        table = block.split('<details class="data">')[1]
+        for text in ("97,2", "94,4", "98,6", "0,25 s", SPANISH["states"]["pass"]):
+            self.assertIn(text, table)
+
+    def test_english_words(self):
+        block = self.chart({"label": "A", "value": 97, "range": [94, 99]}, target=90, lang="en")
+        self.assertIn(ENGLISH["plot"]["target"].format(value="90"), block)
+        self.assertIn(ENGLISH["plot"]["range"], block)
+
+    def test_texts_are_escaped(self):
+        block = self.chart({"label": MARKUP, "value": 1, "note": MARKUP})
+        self.assertNotIn(MARKUP, block)
+        self.assertEqual(block.count(ESCAPED), 4)
+
+
+class RowChartProblemsTest(ProblemAssertions):
+    def test_dots_pass(self):
+        chart = dots({"label": "A", "value": 97, "range": [94, 99], "role": "main", "note": "n = 251"}, target=90, unit="%")
+        self.assertEqual(validate(report_with(chart), SPANISH), [])
+
+    def test_row_chart_needs_rows(self):
+        chart = {"type": "chart", "chart": "dots"}
+        self.assertExactProblem(report_with(chart), says("blocks[1]", "required", key="rows"))
+
+    def test_series_chart_needs_series(self):
+        chart = {"type": "chart", "chart": "line", "x": {"values": ["a"]}}
+        self.assertExactProblem(report_with(chart), says("blocks[1]", "required", key="series"))
+
+    def test_row_needs_its_value(self):
+        self.assertExactProblem(report_with(dots({"label": "A"})), says("blocks[1].rows[0]", "required", key="value"))
+
+    def test_fields_of_another_kind_are_rejected(self):
+        chart = {**dots(), "x": {"label": "eje"}}
+        self.assertExactProblem(report_with(chart), says("blocks[1].x", "unused_here", key="x", kind="dots"))
+
+    def test_rows_are_rejected_in_a_line_chart(self):
+        chart = {"type": "chart", "chart": "line", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}], "rows": [{"label": "A", "value": 1}]}
+        self.assertExactProblem(report_with(chart), says("blocks[1].rows", "unused_here", key="rows", kind="line"))
+
+    def test_range_must_contain_the_value(self):
+        chart = dots({"label": "A", "value": 80, "range": [94, 99]})
+        self.assertExactProblem(report_with(chart), says("blocks[1].rows[0].range", "range_order", low=94, high=99, value=80))
+
+    def test_range_takes_two_numbers(self):
+        chart = dots({"label": "A", "value": 97, "range": [94]})
+        self.assertExactProblem(report_with(chart), says("blocks[1].rows[0].range", "min_items", n=2))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -3,6 +3,7 @@ from html import escape
 
 from fmt import decimals_of, is_number, number, signed, with_unit
 from parts import chips, data_table, esc, pill, verdict
+from plots import PLOTS
 
 SMALL_SAMPLE = 30
 FRAMED = {"chart", "table"}
@@ -165,6 +166,12 @@ def chart_values(block):
 
 
 def chart(block, ctx):
+    box, data = PLOTS.get(block["chart"], echart)(block, ctx)
+    details = f'<details class="data"><summary>{ctx.t("data")}</summary>{data}</details>'
+    return box + figure_notes(block, ctx) + details
+
+
+def echart(block, ctx):
     chart_id = f"chart-{len(ctx.charts) + 1}"
     decimals = block.get("decimals", decimals_of(*chart_values(block)))
     ctx.charts.append({
@@ -177,9 +184,7 @@ def chart(block, ctx):
     })
     label = esc(block.get("title", ""))
     box = f'<div class="chart" id="{chart_id}" role="img" aria-label="{label}"></div>'
-    data = chart_data(block, decimals, ctx)
-    details = f'<details class="data"><summary>{ctx.t("data")}</summary>{data}</details>'
-    return box + figure_notes(block, ctx) + details
+    return box, chart_data(block, decimals, ctx)
 
 
 def chart_data(block, decimals, ctx):

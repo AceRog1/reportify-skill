@@ -104,6 +104,29 @@
     "not_here": "el bloque «{value}» no puede ir dentro de una section. Bloques válidos aquí: {options}.",
     "hero_fields": "el primer kpi-delta va en la cabecera y ahí no se usan {fields}. Quítalos; si quieres cifras con título, pon otro kpi-delta más abajo.",
     "scatter_x_values": "en una dispersión cada punto ya trae su x: quita «x.values».",
-    "kpi_figure": "cada cifra lleva «value», o bien «before» y «after» juntos."
+    "kpi_figure": "cada cifra lleva «value», o bien «before» y «after» juntos.",
+    "unused_here": "«{key}» no se usa en un gráfico «{kind}». Quítalo.",
+    "range_order": "«range» va de menor a mayor y contiene el valor: [{low}, {high}] no contiene {value}."
+  },
+  "states": {
+    "pass": "cumple",
+    "doubt": "dudoso",
+    "fail": "no cumple",
+    "na": "no aplica"
+  },
+  "plot": {
+    "target": "meta {value}",
+    "main": "elegida",
+    "backup": "respaldo",
+    "other": "otras",
+    "range": "margen de error",
+    "pass": "cumple",
+    "doubt": "el margen cruza la meta",
+    "fail": "no cumple",
+    "value": "Valor",
+    "low": "Mínimo",
+    "high": "Máximo",
+    "verdict": "Veredicto",
+    "note": "Nota"
   }
 }

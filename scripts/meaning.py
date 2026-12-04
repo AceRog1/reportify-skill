@@ -1,6 +1,11 @@
 from fmt import is_number
 
 HERO_ONLY_FIELDS = ("label", "title", "lead", "detail")
+CHART_FIELDS = {"type", "label", "title", "lead", "tags", "caption", "source", "detail", "sample", "chart", "decimals"}
+SERIES_FIELDS = {"x", "y", "series"}
+ROW_CHARTS = {
+    "dots": {"fields": {"unit", "target", "better"}, "needs": {"value"}, "extras": {"range", "role", "note"}},
+}
 
 
 def is_point(value):
@@ -57,10 +62,33 @@ def check_figures(block, path, problems):
 
 
 def check_chart(block, path, problems):
-    if block["chart"] == "scatter":
+    kind = block["chart"]
+    by_rows = ROW_CHARTS.get(kind)
+    used = {"rows", *by_rows["fields"]} if by_rows else SERIES_FIELDS
+    for key in block.keys() - CHART_FIELDS - used:
+        problems.add(f"{path}.{key}", "unused_here", key=key, kind=kind)
+    data = "rows" if by_rows else "series"
+    if data not in block:
+        problems.add(path, "required", key=data)
+    elif by_rows:
+        check_rows(block, by_rows, path, problems)
+    elif kind == "scatter":
         check_scatter(block, path, problems)
     else:
         check_categories(block, path, problems)
+
+
+def check_rows(block, spec, path, problems):
+    for i, row in enumerate(block["rows"]):
+        row_path = f"{path}.rows[{i}]"
+        for key in sorted(spec["needs"] - row.keys()):
+            problems.add(row_path, "required", key=key)
+        for key in sorted(row.keys() - spec["needs"] - spec["extras"] - {"label"}):
+            problems.add(f"{row_path}.{key}", "unused_here", key=key, kind=block["chart"])
+        if "value" in row and "range" in row:
+            low, high = row["range"]
+            if not low <= row["value"] <= high:
+                problems.add(f"{row_path}.range", "range_order", low=low, high=high, value=row["value"])
 
 
 def check_scatter(block, path, problems):

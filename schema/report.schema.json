@@ -303,7 +303,8 @@
             "line",
             "bar",
             "scatter",
-            "dots"
+            "dots",
+            "hbar"
           ]
         },
         "x": {
@@ -355,6 +356,27 @@
             "lower"
           ]
         },
+        "ref": {
+          "description": "Línea de referencia rotulada en un hbar.",
+          "type": "object",
+          "required": [
+            "value",
+            "label"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "max": {
+          "description": "Tope del eje de un hbar, para comparar varios con la misma escala.",
+          "type": "number"
+        },
         "rows": {
           "type": "array",
           "minItems": 1,
@@ -363,7 +385,7 @@
           }
         }
       },
-      "description": "line, bar y scatter usan «x», «y» y «series». dots usa «rows» con value, range, role y note."
+      "description": "line, bar y scatter usan «x», «y» y «series». dots y hbar usan «rows»: una fila por opción, con value."
     },
     "series": {
       "type": "object",

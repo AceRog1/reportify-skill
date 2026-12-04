@@ -5,6 +5,7 @@ CHART_FIELDS = {"type", "label", "title", "lead", "tags", "caption", "source", "
 SERIES_FIELDS = {"x", "y", "series"}
 ROW_CHARTS = {
     "dots": {"fields": {"unit", "target", "better"}, "needs": {"value"}, "extras": {"range", "role", "note"}},
+    "hbar": {"fields": {"unit", "ref", "max"}, "needs": {"value"}, "extras": {"role", "note"}},
 }
 
 
@@ -72,6 +73,8 @@ def check_chart(block, path, problems):
         problems.add(path, "required", key=data)
     elif by_rows:
         check_rows(block, by_rows, path, problems)
+        if kind == "hbar":
+            check_bars(block, path, problems)
     elif kind == "scatter":
         check_scatter(block, path, problems)
     else:
@@ -89,6 +92,16 @@ def check_rows(block, spec, path, problems):
             low, high = row["range"]
             if not low <= row["value"] <= high:
                 problems.add(f"{row_path}.range", "range_order", low=low, high=high, value=row["value"])
+
+
+def check_bars(block, path, problems):
+    values = [row["value"] for row in block["rows"] if "value" in row]
+    for i, row in enumerate(block["rows"]):
+        if row.get("value", 0) < 0:
+            problems.add(f"{path}.rows[{i}].value", "bar_negative")
+    top = max([*values, block.get("ref", {}).get("value", 0)])
+    if "max" in block and block["max"] < top:
+        problems.add(f"{path}.max", "max_too_low", max=block["max"], top=top)
 
 
 def check_scatter(block, path, problems):

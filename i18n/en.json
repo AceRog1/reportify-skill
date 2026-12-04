@@ -106,7 +106,9 @@
     "scatter_x_values": "in a scatter chart each point already has its x: remove “x.values”.",
     "kpi_figure": "each figure takes “value”, or “before” and “after” together.",
     "unused_here": "“{key}” is not used in a “{kind}” chart. Remove it.",
-    "range_order": "“range” goes from low to high and contains the value: [{low}, {high}] does not contain {value}."
+    "range_order": "“range” goes from low to high and contains the value: [{low}, {high}] does not contain {value}.",
+    "bar_negative": "bars start at 0: negative values are not allowed.",
+    "max_too_low": "“max” is {max} and there is a value of {top}. Raise “max” or remove it."
   },
   "states": {
     "pass": "pass",

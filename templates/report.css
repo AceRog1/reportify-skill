@@ -84,8 +84,12 @@ h2 + .chips,h3 + .chips{margin:6px 0 8px}
 .track .line{top:0;bottom:0;margin-left:-1px;border-left:1.5px solid var(--ink)}
 .track .span{top:50%;width:var(--w);height:2px;margin-top:-1px;border-radius:1px;background:var(--oth);opacity:.6}
 .track .dot{top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--oth);box-shadow:0 0 0 2px var(--back)}
+.track .bar{top:50%;width:var(--w);height:14px;margin-top:-7px;border-radius:0 4px 4px 0;background:var(--oth)}
 .track .main{background:var(--s1)}
 .track .backup{background:var(--s2)}
+.plain .dot,.plain .span,.plain .bar{background:var(--s1)}
+.bars .track{border-left:1px solid var(--axis)}
+.bars .line{border-left:1px dashed var(--ink2)}
 .track span{transform:translateX(-50%);font-size:11.5px;white-space:nowrap}
 .head .track,.axis .track{min-height:20px;border:none;background:none}
 .head .track span{bottom:3px;color:var(--ink)}

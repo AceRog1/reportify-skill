@@ -16,6 +16,11 @@ def dots(*rows, **fields):
     return {"type": "chart", "chart": "dots", "rows": list(rows), **fields}
 
 
+def hbar(*rows, **fields):
+    rows = rows or ({"label": "A", "value": 19},)
+    return {"type": "chart", "chart": "hbar", "rows": list(rows), **fields}
+
+
 class ScaleTest(unittest.TestCase):
     def test_bounds_are_round_and_cover_the_numbers(self):
         scale = Scale([84, 97.2, 99.2, 90])
@@ -97,7 +102,56 @@ class DotsTest(PageTest):
         self.assertEqual(block.count(ESCAPED), 4)
 
 
+class HbarTest(PageTest):
+    def chart(self, *rows, **fields):
+        return self.only_block(self.page(hbar(*rows, **fields)), "chart")
+
+    def test_bars_start_at_zero(self):
+        block = self.chart({"label": "A", "value": 5}, {"label": "B", "value": 10})
+        self.assertIn('style="--x:0.00%;--w:50.00%"', block)
+        self.assertIn('style="--x:0.00%;--w:100.00%"', block)
+
+    def test_value_is_written_next_to_the_bar(self):
+        self.assertIn('<div class="pval">19\u00a0casos</div>', self.chart(unit="casos"))
+
+    def test_role_colors_the_bar_and_the_legend(self):
+        block = self.chart({"label": "A", "value": 19, "role": "main"}, {"label": "B", "value": 4, "role": "backup"})
+        self.assertIn('class="bar main"', block)
+        self.assertIn('class="bar backup"', block)
+        self.assertIn(SPANISH["plot"]["backup"], block)
+
+    def test_reference_line_with_its_label(self):
+        block = self.chart(ref={"value": 12, "label": "mitad"})
+        self.assertIn('class="line"', block)
+        self.assertIn("mitad", block)
+
+    def test_max_sets_the_scale(self):
+        block = self.chart({"label": "A", "value": 10}, max=40)
+        self.assertIn('style="--x:0.00%;--w:25.00%"', block)
+
+    def test_data_table_has_the_same_figures(self):
+        block = self.chart({"label": "causa 1", "value": 8})
+        table = block.split('<details class="data">')[1]
+        self.assertIn("causa 1", table)
+        self.assertIn(">8<", table)
+
+
 class RowChartProblemsTest(ProblemAssertions):
+    def test_hbar_passes(self):
+        chart = hbar({"label": "A", "value": 19, "role": "main"}, ref={"value": 12, "label": "mitad"}, max=24)
+        self.assertEqual(validate(report_with(chart), SPANISH), [])
+
+    def test_bars_cannot_be_negative(self):
+        self.assertExactProblem(report_with(hbar({"label": "A", "value": -1})), says("blocks[1].rows[0].value", "bar_negative"))
+
+    def test_max_below_a_value(self):
+        chart = hbar({"label": "A", "value": 19}, max=10)
+        self.assertExactProblem(report_with(chart), says("blocks[1].max", "max_too_low", max=10, top=19))
+
+    def test_range_belongs_to_dots(self):
+        chart = hbar({"label": "A", "value": 19, "range": [18, 20]})
+        self.assertExactProblem(report_with(chart), says("blocks[1].rows[0].range", "unused_here", key="range", kind="hbar"))
+
     def test_dots_pass(self):
         chart = dots({"label": "A", "value": 97, "range": [94, 99], "role": "main", "note": "n = 251"}, target=90, unit="%")
         self.assertEqual(validate(report_with(chart), SPANISH), [])

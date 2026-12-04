@@ -106,7 +106,9 @@
     "scatter_x_values": "en una dispersión cada punto ya trae su x: quita «x.values».",
     "kpi_figure": "cada cifra lleva «value», o bien «before» y «after» juntos.",
     "unused_here": "«{key}» no se usa en un gráfico «{kind}». Quítalo.",
-    "range_order": "«range» va de menor a mayor y contiene el valor: [{low}, {high}] no contiene {value}."
+    "range_order": "«range» va de menor a mayor y contiene el valor: [{low}, {high}] no contiene {value}.",
+    "bar_negative": "las barras parten de 0: no admiten valores negativos.",
+    "max_too_low": "«max» vale {max} y hay un valor de {top}. Sube «max» o quítalo."
   },
   "states": {
     "pass": "cumple",

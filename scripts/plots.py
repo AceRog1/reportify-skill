@@ -96,6 +96,10 @@ def role_keys(rows, ctx):
     return keys
 
 
+def kind_of(name, rows):
+    return name if any("role" in item for item in rows) else name + " plain"
+
+
 def mark(state, ctx):
     if state is None:
         return ""
@@ -158,7 +162,32 @@ def dots(block, ctx):
         "target" in block and (ctx.t("plot.verdict"), False, [mark(s, ctx) + ctx.t("states." + s) for s in states]),
         noted and notes(rows, ctx),
     )
-    return legend(keys) + frame("dots", body, scale, ctx, noted, target, target_label(block, ctx)), data
+    return legend(keys) + frame(kind_of("dots", rows), body, scale, ctx, noted, target, target_label(block, ctx)), data
 
 
-PLOTS = {"dots": dots}
+def hbar(block, ctx):
+    rows, ref = block["rows"], block.get("ref")
+    numbers = [item["value"] for item in rows]
+    shown = formatter(block, numbers, ctx)
+    line = ref["value"] if ref else None
+    scale = Scale(numbers if ref is None else [*numbers, line], low=0, high=block.get("max"))
+    noted = any("note" in item for item in rows)
+
+    def marks(item):
+        bar = f'<i class="bar {item.get("role", "")}" style="{scale.between(0, item["value"])}"></i>'
+        return track(bar, scale, line)
+
+    body = "".join(
+        row(esc(item["label"]), marks(item), shown(item["value"]), esc(item.get("note", "")) if noted else None, "role" in item)
+        for item in rows
+    )
+    data = table_of(
+        names(rows),
+        (ctx.t("plot.value"), True, [shown(item["value"]) for item in rows]),
+        noted and notes(rows, ctx),
+    )
+    label = esc(ref["label"]) if ref else ""
+    return legend(role_keys(rows, ctx)) + frame(kind_of("bars", rows), body, scale, ctx, noted, line, label), data
+
+
+PLOTS = {"dots": dots, "hbar": hbar}

@@ -90,8 +90,8 @@
       "blocks": [
         {
           "type": "chart",
-          "title": "Validación: 0,05 es el mejor (F1 0,86)",
-          "lead": "Cada punto es la media de 5 semillas. La línea punteada es entrenamiento: desde 0,1 se separa de validación.",
+          "title": "F1 macro por learning rate",
+          "lead": "La línea punteada es entrenamiento: desde 0,1 se separa de validación.",
           "chart": "line",
           "x": {
             "label": "learning rate",
@@ -131,11 +131,16 @@
                 0.98
               ]
             }
-          ]
+          ],
+          "tags": [
+            "validación y entrenamiento",
+            "media de 5 semillas"
+          ],
+          "source": "runs/sweep_lr.csv"
         },
         {
           "type": "chart",
-          "title": "Costo: 58 s con 0,05 y 190 s con 0,01",
+          "title": "Tiempo de entrenamiento por learning rate",
           "chart": "bar",
           "x": {
             "label": "learning rate",
@@ -164,7 +169,12 @@
                 41
               ]
             }
-          ]
+          ],
+          "tags": [
+            "una máquina"
+          ],
+          "lead": "Segundos por corrida, media de 5 semillas.",
+          "source": "logs/train_times.csv"
         }
       ]
     },
@@ -257,7 +267,8 @@
       "sample": {
         "n": 5,
         "what": "semillas por valor"
-      }
+      },
+      "source": "runs/sweep_lr.csv"
     },
     {
       "type": "decisions",

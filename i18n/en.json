@@ -34,6 +34,7 @@
   },
   "detail": "Show detail",
   "data": "Show the data",
+  "source": "Source",
   "small_sample": "Only {n} {what}: indicative only.",
   "chart_failed": "The chart library could not be loaded. The figures are under “Show the data”.",
   "footer": "Made with reportify",

@@ -19,7 +19,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .topbar .where b{color:var(--ink);font-weight:650}
 .version{font-size:13px;color:var(--ink2);text-decoration:none;padding:4px 10px;border-radius:var(--r-pill);white-space:nowrap}
 a.version:hover{background:var(--wash);color:var(--ink)}
-.version .arrow{font-size:16px;line-height:1;vertical-align:-1px}
+.version .arrow{font-size:15px;line-height:1}
 .version[aria-disabled="true"]{color:var(--muted);opacity:.45;cursor:default}
 .theme{display:flex;gap:4px;margin-left:auto}
 

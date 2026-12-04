@@ -4,6 +4,10 @@ from pathlib import Path
 THEMES = Path(__file__).parent.parent / "themes"
 
 
+def available_themes():
+    return sorted(folder.name for folder in THEMES.iterdir() if (folder / "theme.json").exists())
+
+
 def load_theme(name="reportify"):
     theme = json.loads((THEMES / name / "theme.json").read_text(encoding="utf-8"))
     theme["font"].setdefault("heading", theme["font"]["body"])

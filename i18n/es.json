@@ -45,7 +45,11 @@
     "problems": "{path}: {count} problema(s).",
     "not_written": "No se generó el HTML.",
     "unreadable": "No se pudo leer {path}: {reason}.",
-    "bad_number": "{path} tiene «{value}», que no es un número finito. Usa un número normal o null."
+    "bad_number": "{path} tiene «{value}», que no es un número finito. Usa un número normal o null.",
+    "published": "OK → {path} ({version})",
+    "initialized": "OK: {path} listo",
+    "gitignore": "Añadí {entries} a .gitignore. El histórico solo vive en esta máquina; para versionarlo, pon \"track\": true en .reportify/config.json.",
+    "unknown_theme": "No existe el tema «{name}». Temas disponibles: {options}."
   },
   "types": {
     "string": "texto",

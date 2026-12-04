@@ -2,18 +2,20 @@ import argparse
 import copy
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from string import Template
 
 from blocks import Context, esc, is_small_sample, kpi_delta, render_block, sample_warning
-from theme import load_theme, theme_css
+from theme import available_themes, load_theme, theme_css
 from validate import blocks_with_paths, validate
+from versions import Archive, ensure_gitignore, find_project, nav_for, version_label
 
 ROOT = Path(__file__).parent.parent
 ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
 ECHARTS_SRI = "sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD"
 THEME_CHOICES = ("auto", "light", "dark")
-ARROWS = {"prev": "◂", "next": "▸"}
+ARROWS = {"prev": "←", "next": "→"}
 LANGS = ("es", "en")
 
 
@@ -173,16 +175,85 @@ def stop_if_invalid(report, path, text, footer=""):
     sys.exit(1)
 
 
-def main():
+def write_html(path, html):
+    path.write_text(html, encoding="utf-8", errors="replace")
+
+
+def refresh_version(archive, entries, index):
+    entry = entries[index]
+    report = archive.load_report(entry)
+    if validate(report, text_for(language(report))):
+        return
+    html = render(report, entry["theme"], nav_for(entries, index, from_root=False))
+    write_html(archive.folder_of(entry) / "report.html", html)
+
+
+def publish(report, root, in_git, theme=None, replace=False):
+    archive = Archive(root)
+    archive.init()
+    config = archive.config()
+    report = {"lang": config["lang"], "date": date.today().isoformat(), **report}
+    theme = theme or config["theme"]
+    entries = archive.entries()
+    if replace and entries:
+        replaced = entries[-1]
+        entries[-1] = archive.entry(replaced["n"], report, theme)
+        archive.move(replaced, entries[-1])
+    else:
+        n = max((entry["n"] for entry in entries), default=0) + 1
+        entries.append(archive.entry(n, report, theme))
+    index = len(entries) - 1
+    archive.save_report(entries[index], report)
+    refresh_version(archive, entries, index)
+    if index > 0:
+        refresh_version(archive, entries, index - 1)
+    write_html(root / "REPORT.html", render(report, theme, nav_for(entries, index, from_root=True)))
+    archive.save_entries(entries)
+    return entries[index], ensure_gitignore(root, in_git, config["track"])
+
+
+def announce_gitignore(text, ignored):
+    if ignored:
+        print(text["cli"]["gitignore"].format(entries=", ".join(ignored)))
+
+
+def initialize(start):
+    root, in_git = find_project(start)
+    archive = Archive(root)
+    archive.init()
+    config = archive.config()
+    text = text_for(config["lang"] if config["lang"] in LANGS else "es")
+    print(text["cli"]["initialized"].format(path=archive.folder))
+    announce_gitignore(text, ensure_gitignore(root, in_git, config["track"]))
+
+
+def stop_if_unknown_theme(name, text):
+    themes = available_themes()
+    if name is not None and name not in themes:
+        sys.exit(text["cli"]["unknown_theme"].format(name=name, options=", ".join(themes)))
+
+
+def parse_args():
     parser = argparse.ArgumentParser(prog="reportify")
     commands = parser.add_subparsers(dest="command", required=True)
-    render_command = commands.add_parser("render", help="valida un report.json y lo convierte en HTML")
+    render_command = commands.add_parser("render", help="valida un report.json y publica una versión nueva")
     render_command.add_argument("report", type=Path)
-    render_command.add_argument("-o", "--out", type=Path, default=Path("REPORT.html"))
-    render_command.add_argument("--theme", default="reportify")
+    render_command.add_argument("-o", "--out", type=Path, help="escribe un HTML suelto, sin versionar")
+    render_command.add_argument("--theme")
+    render_command.add_argument("--replace", action="store_true", help="reemplaza la última versión")
+    render_command.add_argument("--project", type=Path, default=Path.cwd())
     check_command = commands.add_parser("check", help="solo valida un report.json")
     check_command.add_argument("report", type=Path)
-    args = parser.parse_args()
+    init_command = commands.add_parser("init", help="prepara .reportify/ en el proyecto")
+    init_command.add_argument("--project", type=Path, default=Path.cwd())
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    if args.command == "init":
+        initialize(args.project)
+        return
 
     report = load_report(args.report)
     text = text_for(language(report))
@@ -190,9 +261,17 @@ def main():
         stop_if_invalid(report, args.report, text)
         print(text["cli"]["valid"].format(path=args.report))
         return
+
     stop_if_invalid(report, args.report, text, text["cli"]["not_written"])
-    args.out.write_text(render(report, args.theme), encoding="utf-8", errors="replace")
-    print(text["cli"]["ok"].format(path=args.out))
+    stop_if_unknown_theme(args.theme, text)
+    if args.out:
+        write_html(args.out, render(report, args.theme or "reportify"))
+        print(text["cli"]["ok"].format(path=args.out))
+        return
+    root, in_git = find_project(args.project)
+    entry, ignored = publish(report, root, in_git, args.theme, args.replace)
+    print(text["cli"]["published"].format(path=root / "REPORT.html", version=version_label(entry)))
+    announce_gitignore(text, ignored)
 
 
 if __name__ == "__main__":

@@ -45,7 +45,11 @@
     "problems": "{path}: {count} problem(s).",
     "not_written": "No HTML was written.",
     "unreadable": "Could not read {path}: {reason}.",
-    "bad_number": "{path} contains “{value}”, which is not a finite number. Use a regular number or null."
+    "bad_number": "{path} contains “{value}”, which is not a finite number. Use a regular number or null.",
+    "published": "OK → {path} ({version})",
+    "initialized": "OK: {path} ready",
+    "gitignore": "Added {entries} to .gitignore. The history only lives on this machine; to version it, set \"track\": true in .reportify/config.json.",
+    "unknown_theme": "There is no “{name}” theme. Available themes: {options}."
   },
   "types": {
     "string": "text",

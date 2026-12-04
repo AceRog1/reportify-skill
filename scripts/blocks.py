@@ -1,8 +1,10 @@
 from dataclasses import dataclass, field
 from html import escape
 
-from fmt import decimals_of, number, signed, with_unit
+from fmt import decimals_of, is_number, number, signed, with_unit
 
+SMALL_SAMPLE = 30
+NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
 DECISION_STATUS = {
     "chosen": ("good", "✓"),
     "discarded": ("bad", "✕"),
@@ -16,11 +18,11 @@ class Context:
     text: dict
     charts: list = field(default_factory=list)
 
-    def t(self, key):
-        value = self.text
+    def t(self, key, **values):
+        text = self.text
         for part in key.split("."):
-            value = value[part]
-        return escape(value)
+            text = text[part]
+        return escape(text.format(**values) if values else text)
 
     def num(self, value, decimals=None, unit=""):
         if value is None:
@@ -32,26 +34,44 @@ def esc(value):
     return escape(str(value))
 
 
-def is_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
 def is_numeric_column(values):
     present = [v for v in values if v is not None]
     return bool(present) and all(is_number(v) for v in present)
 
 
-def section(block, ctx, body):
+def is_small_sample(block):
+    return "sample" in block and block["sample"]["n"] < SMALL_SAMPLE
+
+
+def render_block(block, ctx):
     kind = block["type"]
     label = esc(block["label"]) if block.get("label") else ctx.t(f"labels.{kind}")
-    head = f'<div class="num">{label}</div>'
-    if block.get("title"):
-        head += f"<h2>{esc(block['title'])}</h2>"
+    head = f'<div class="num">{label}</div>' + heading(block, "h2")
+    return f'<section class="block" data-block="{kind}">{head}{body_of(block, ctx)}</section>'
+
+
+def render_subsection(block, ctx):
+    return f'<div class="sub" data-block="{block["type"]}">{heading(block, "h3")}{body_of(block, ctx)}</div>'
+
+
+def heading(block, tag):
+    head = f"<{tag}>{esc(block['title'])}</{tag}>" if block.get("title") else ""
     if block.get("lead"):
         head += f'<p class="lead">{esc(block["lead"])}</p>'
+    return head
+
+
+def body_of(block, ctx):
+    body = BLOCKS[block["type"]](block, ctx)
+    if is_small_sample(block):
+        body = f'<p class="warnbar">⚠ {ctx.t("small_sample", **block["sample"])}</p>' + body
     if block.get("detail"):
         body = f'<details class="detail"><summary>{ctx.t("detail")}</summary>{body}</details>'
-    return f'<section class="block" data-block="{kind}">{head}{body}</section>'
+    return body
+
+
+def section(block, ctx):
+    return "".join(render_subsection(inner, ctx) for inner in block["blocks"])
 
 
 def data_table(headers, rows, numeric, highlighted=()):
@@ -174,6 +194,22 @@ def decision(item, ctx):
     return f'<li class="{status}"><div class="what"><b>{esc(item["decision"])}</b>{pill}</div>{why}</li>'
 
 
+def cards(block, ctx):
+    return f'<div class="cards">{"".join(card(item) for item in block["items"])}</div>'
+
+
+def card(item):
+    chips = "".join(f'<span class="chip">{esc(chip)}</span>' for chip in item.get("chips", []))
+    chips = f'<div class="chips">{chips}</div>' if chips else ""
+    text = f"<p>{esc(item['text'])}</p>" if item.get("text") else ""
+    return f'<div class="card"><h3>{esc(item["title"])}</h3>{chips}{text}</div>'
+
+
+def note(block, ctx):
+    tone = block.get("tone", "info")
+    return f'<div class="notice {tone}"><b aria-hidden="true">{NOTE_SYMBOL[tone]}</b><p>{esc(block["text"])}</p></div>'
+
+
 def caveats(block, ctx):
     items = "".join(f"<li>{esc(item)}</li>" for item in block["items"])
     return f'<div class="notice"><b aria-hidden="true">⚠</b><ul>{items}</ul></div>'
@@ -185,9 +221,12 @@ def next_steps(block, ctx):
 
 
 BLOCKS = {
+    "section": section,
     "kpi-delta": kpi_delta,
     "table": table,
     "chart": chart,
+    "cards": cards,
+    "note": note,
     "decisions": decisions,
     "caveats": caveats,
     "next": next_steps,

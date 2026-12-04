@@ -3,9 +3,12 @@
   "nav": { "report": "Informe", "prev": "Versión anterior", "next": "Versión siguiente" },
   "kpi": { "before": "antes", "better": "mejora", "worse": "empeora", "same": "igual" },
   "labels": {
+    "section": "Sección",
     "kpi-delta": "Cifras clave",
     "chart": "Gráfico",
     "table": "Tabla",
+    "cards": "Fichas",
+    "note": "Nota",
     "decisions": "Decisiones",
     "caveats": "Advertencias",
     "next": "Siguientes pasos"
@@ -13,6 +16,47 @@
   "decisions": { "chosen": "elegida", "discarded": "descartada", "pending": "pendiente" },
   "detail": "Ver el detalle",
   "data": "Ver los datos",
+  "small_sample": "Solo {n} {what}: orientativo.",
   "chart_failed": "No se pudo cargar la librería de gráficos. Las cifras están en «Ver los datos».",
-  "footer": "Generado con reportify"
+  "footer": "Generado con reportify",
+  "cli": {
+    "bad_json": "{path} no es JSON válido (línea {line}, columna {column}): {reason}.",
+    "ok": "OK → {path}",
+    "valid": "OK: {path} es válido",
+    "problems": "{path}: {count} problema(s). No se generó el HTML."
+  },
+  "types": {
+    "string": "texto",
+    "number": "un número",
+    "integer": "un entero",
+    "boolean": "true o false",
+    "array": "una lista",
+    "object": "un objeto",
+    "null": "null"
+  },
+  "errors": {
+    "required": "falta «{key}».",
+    "unknown_key": "«{key}» no se reconoce.",
+    "did_you_mean": " ¿Quisiste decir «{guess}»?",
+    "valid_keys": " Claves válidas: {options}.",
+    "type": "se esperaba {expected} y llegó {got}.",
+    "unquote": " Quita las comillas: {value}.",
+    "enum": "«{value}» no vale. Usa uno de: {options}.",
+    "not_a_block": "cada bloque es un objeto con «type».",
+    "block_type": "no existe el bloque «{value}». Bloques válidos aquí: {options}.",
+    "min_items": "necesita al menos {n} elemento(s).",
+    "max_items": "admite como máximo {n} elementos y tiene {count}.",
+    "empty": "no puede estar vacío.",
+    "range": "debe estar entre {min} y {max}.",
+    "minimum": "debe ser {min} o más.",
+    "maximum": "debe ser {max} o menos.",
+    "date": "«{value}» no es una fecha AAAA-MM-DD.",
+    "tldr_missing": "falta el bloque tldr. Añade al principio {{\"type\": \"tldr\", \"headline\": \"…\"}}.",
+    "tldr_repeated": "solo puede haber un tldr y este es el número {n}. Junta los dos en uno.",
+    "x_values_missing": "un gráfico «{kind}» necesita «x.values», con una etiqueta por punto.",
+    "series_length": "tiene {count} valores y x.values tiene {expected}. Pon un valor por cada x (null si falta).",
+    "scatter_point": "cada punto de una dispersión es [x, y], con dos números.",
+    "line_point": "en un gráfico «{kind}» cada valor es un número o null, no una lista.",
+    "column_unused": "ninguna fila tiene la clave «{key}». Revisa el nombre o añade el dato a las filas."
+  }
 }

@@ -1,24 +1,57 @@
 import argparse
 import json
+import sys
 from pathlib import Path
 from string import Template
 
-from blocks import BLOCKS, Context, esc, kpi_delta, section
+from blocks import Context, esc, is_small_sample, kpi_delta, render_block
 from theme import load_theme, theme_css
+from validate import validate
 
 ROOT = Path(__file__).parent.parent
 ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
 ECHARTS_SRI = "sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD"
 THEME_CHOICES = ("auto", "light", "dark")
 ARROWS = {"prev": "◂", "next": "▸"}
+LANGS = ("es", "en")
 
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
+def text_for(lang):
+    return json.loads(read(f"i18n/{lang}.json"))
+
+
+def language(report):
+    lang = report.get("lang", "es") if isinstance(report, dict) else "es"
+    return lang if lang in LANGS else "es"
+
+
 def first(blocks, kind):
     return next((b for b in blocks if b["type"] == kind), None)
+
+
+def every_block(blocks):
+    for block in blocks:
+        yield block
+        yield from block.get("blocks", [])
+
+
+def with_sample_caveats(blocks, ctx):
+    notes = [
+        ctx.text["small_sample"].format(**block["sample"])
+        for block in every_block(blocks)
+        if is_small_sample(block)
+    ]
+    if not notes:
+        return blocks
+    existing = first(blocks, "caveats")
+    if existing is None:
+        return [*blocks, {"type": "caveats", "items": notes}]
+    merged = {**existing, "items": [*existing["items"], *notes]}
+    return [merged if block is existing else block for block in blocks]
 
 
 def script_json(data):
@@ -26,16 +59,12 @@ def script_json(data):
 
 
 def render(report, theme_name="reportify", nav=None):
-    lang = report.get("lang", "es")
-    ctx = Context(lang, json.loads(read(f"i18n/{lang}.json")))
-    blocks = report["blocks"]
+    lang = language(report)
+    ctx = Context(lang, text_for(lang))
+    blocks = with_sample_caveats(report["blocks"], ctx)
     tldr = first(blocks, "tldr")
     kpis = first(blocks, "kpi-delta")
-    sections = [
-        section(block, ctx, BLOCKS[block["type"]](block, ctx))
-        for block in blocks
-        if block is not tldr and block is not kpis
-    ]
+    sections = [render_block(block, ctx) for block in blocks if block is not tldr and block is not kpis]
     return Template(read("templates/page.html")).substitute(
         lang=lang,
         title=esc(tldr["headline"]),
@@ -95,18 +124,43 @@ def hero(report, tldr, kpis, ctx):
     return f"{over}<h1>{esc(tldr['headline'])}</h1>{summary}{figures}"
 
 
+def load_report(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        message = text_for("es")["cli"]["bad_json"]
+        sys.exit(message.format(path=path, line=error.lineno, column=error.colno, reason=error.msg))
+
+
+def stop_if_invalid(report, path, text):
+    problems = validate(report, text)
+    if not problems:
+        return
+    print(text["cli"]["problems"].format(path=path, count=len(problems)), file=sys.stderr)
+    for problem in problems:
+        print("  " + problem, file=sys.stderr)
+    sys.exit(1)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="reportify")
     commands = parser.add_subparsers(dest="command", required=True)
-    render_command = commands.add_parser("render", help="convierte un report.json en HTML")
+    render_command = commands.add_parser("render", help="valida un report.json y lo convierte en HTML")
     render_command.add_argument("report", type=Path)
     render_command.add_argument("-o", "--out", type=Path, default=Path("REPORT.html"))
     render_command.add_argument("--theme", default="reportify")
+    check_command = commands.add_parser("check", help="solo valida un report.json")
+    check_command.add_argument("report", type=Path)
     args = parser.parse_args()
 
-    report = json.loads(args.report.read_text(encoding="utf-8"))
+    report = load_report(args.report)
+    text = text_for(language(report))
+    stop_if_invalid(report, args.report, text)
+    if args.command == "check":
+        print(text["cli"]["valid"].format(path=args.report))
+        return
     args.out.write_text(render(report, args.theme), encoding="utf-8")
-    print(f"OK → {args.out}")
+    print(text["cli"]["ok"].format(path=args.out))
 
 
 if __name__ == "__main__":

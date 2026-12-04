@@ -16,36 +16,156 @@
     {
       "type": "kpi-delta",
       "items": [
-        { "label": "F1 macro (validación)", "before": 0.81, "after": 0.86, "better": "higher", "note": "media de 5 semillas" },
-        { "label": "Recall clase churn", "before": 0.72, "after": 0.8, "decimals": 2, "better": "higher" },
-        { "label": "Log loss", "before": 0.412, "after": 0.351, "better": "lower" },
-        { "label": "Tiempo de entrenamiento", "before": 41, "after": 58, "unit": "s", "better": "lower" }
+        {
+          "label": "F1 macro (validación)",
+          "before": 0.81,
+          "after": 0.86,
+          "better": "higher",
+          "note": "media de 5 semillas"
+        },
+        {
+          "label": "Recall clase churn",
+          "before": 0.72,
+          "after": 0.8,
+          "decimals": 2,
+          "better": "higher"
+        },
+        {
+          "label": "Log loss",
+          "before": 0.412,
+          "after": 0.351,
+          "better": "lower"
+        },
+        {
+          "label": "Tiempo de entrenamiento",
+          "before": 41,
+          "after": 58,
+          "unit": "s",
+          "better": "lower"
+        }
       ]
     },
     {
-      "type": "chart",
-      "label": "Barrido de learning rate",
-      "title": "0,05 es el mejor en validación (F1 0,86); con más, entrenamiento y validación se separan",
-      "lead": "Cada punto es la media de 5 semillas. La línea punteada es entrenamiento.",
-      "chart": "line",
-      "x": { "label": "learning rate", "values": ["0,01", "0,03", "0,05", "0,1", "0,2", "0,3"] },
-      "y": { "label": "F1 macro" },
-      "decimals": 2,
-      "series": [
-        { "name": "validación", "values": [0.8, 0.84, 0.86, 0.85, 0.83, 0.81] },
-        { "name": "entrenamiento", "values": [0.82, 0.87, 0.9, 0.93, 0.96, 0.98] }
+      "type": "section",
+      "label": "Método",
+      "title": "Mismos datos y misma validación para los 6 valores",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "Datos",
+              "text": "48 210 clientes; el 12 % se dio de baja.",
+              "chips": [
+                "tabular",
+                "desbalanceado"
+              ]
+            },
+            {
+              "title": "Validación",
+              "text": "Una partición fija 80/20, estratificada por churn.",
+              "chips": [
+                "sin validación cruzada"
+              ]
+            },
+            {
+              "title": "Semillas",
+              "text": "5 semillas por valor; se reporta la media.",
+              "chips": [
+                "30 corridas"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "Cada corrida usa early stopping con paciencia de 50 iteraciones: el número de árboles sale de ahí, no se fijó a mano."
+        }
       ]
     },
     {
-      "type": "chart",
-      "label": "Costo",
-      "title": "Bajar el learning rate alarga el entrenamiento: 58 s con 0,05, 190 s con 0,01",
-      "chart": "bar",
-      "x": { "label": "learning rate", "values": ["0,01", "0,03", "0,05", "0,1", "0,2", "0,3"] },
-      "y": { "label": "segundos" },
-      "decimals": 0,
-      "series": [
-        { "name": "tiempo de entrenamiento", "values": [190, 84, 58, 49, 44, 41] }
+      "type": "section",
+      "label": "Resultados",
+      "title": "0,05 gana en F1 sin disparar el tiempo de entrenamiento",
+      "blocks": [
+        {
+          "type": "chart",
+          "title": "Validación: 0,05 es el mejor (F1 0,86)",
+          "lead": "Cada punto es la media de 5 semillas. La línea punteada es entrenamiento: desde 0,1 se separa de validación.",
+          "chart": "line",
+          "x": {
+            "label": "learning rate",
+            "values": [
+              "0,01",
+              "0,03",
+              "0,05",
+              "0,1",
+              "0,2",
+              "0,3"
+            ]
+          },
+          "y": {
+            "label": "F1 macro"
+          },
+          "decimals": 2,
+          "series": [
+            {
+              "name": "validación",
+              "values": [
+                0.8,
+                0.84,
+                0.86,
+                0.85,
+                0.83,
+                0.81
+              ]
+            },
+            {
+              "name": "entrenamiento",
+              "values": [
+                0.82,
+                0.87,
+                0.9,
+                0.93,
+                0.96,
+                0.98
+              ]
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "title": "Costo: 58 s con 0,05 y 190 s con 0,01",
+          "chart": "bar",
+          "x": {
+            "label": "learning rate",
+            "values": [
+              "0,01",
+              "0,03",
+              "0,05",
+              "0,1",
+              "0,2",
+              "0,3"
+            ]
+          },
+          "y": {
+            "label": "segundos"
+          },
+          "decimals": 0,
+          "series": [
+            {
+              "name": "tiempo de entrenamiento",
+              "values": [
+                190,
+                84,
+                58,
+                49,
+                44,
+                41
+              ]
+            }
+          ]
+        }
       ]
     },
     {
@@ -54,30 +174,117 @@
       "title": "6 corridas, 5 semillas cada una",
       "detail": true,
       "columns": [
-        { "key": "lr", "label": "Learning rate" },
-        { "key": "f1", "label": "F1 macro", "decimals": 3 },
-        { "key": "sd", "label": "Desv. entre semillas", "decimals": 3 },
-        { "key": "recall", "label": "Recall churn", "decimals": 2 },
-        { "key": "trees", "label": "Árboles" },
-        { "key": "time", "label": "Tiempo", "unit": "s" }
+        {
+          "key": "lr",
+          "label": "Learning rate"
+        },
+        {
+          "key": "f1",
+          "label": "F1 macro",
+          "decimals": 3
+        },
+        {
+          "key": "sd",
+          "label": "Desv. entre semillas",
+          "decimals": 3
+        },
+        {
+          "key": "recall",
+          "label": "Recall churn",
+          "decimals": 2
+        },
+        {
+          "key": "trees",
+          "label": "Árboles"
+        },
+        {
+          "key": "time",
+          "label": "Tiempo",
+          "unit": "s"
+        }
       ],
       "rows": [
-        { "lr": "0,01", "f1": 0.802, "sd": 0.006, "recall": 0.74, "trees": 1840, "time": 190 },
-        { "lr": "0,03", "f1": 0.841, "sd": 0.008, "recall": 0.77, "trees": 720, "time": 84 },
-        { "lr": "0,05", "f1": 0.861, "sd": 0.007, "recall": 0.8, "trees": 460, "time": 58, "highlight": true },
-        { "lr": "0,1", "f1": 0.852, "sd": 0.011, "recall": 0.79, "trees": 260, "time": 49 },
-        { "lr": "0,2", "f1": 0.83, "sd": 0.014, "recall": 0.76, "trees": 150, "time": 44 },
-        { "lr": "0,3", "f1": 0.81, "sd": 0.018, "recall": 0.72, "trees": 110, "time": 41 }
-      ]
+        {
+          "lr": "0,01",
+          "f1": 0.802,
+          "sd": 0.006,
+          "recall": 0.74,
+          "trees": 1840,
+          "time": 190
+        },
+        {
+          "lr": "0,03",
+          "f1": 0.841,
+          "sd": 0.008,
+          "recall": 0.77,
+          "trees": 720,
+          "time": 84
+        },
+        {
+          "lr": "0,05",
+          "f1": 0.861,
+          "sd": 0.007,
+          "recall": 0.8,
+          "trees": 460,
+          "time": 58,
+          "highlight": true
+        },
+        {
+          "lr": "0,1",
+          "f1": 0.852,
+          "sd": 0.011,
+          "recall": 0.79,
+          "trees": 260,
+          "time": 49
+        },
+        {
+          "lr": "0,2",
+          "f1": 0.83,
+          "sd": 0.014,
+          "recall": 0.76,
+          "trees": 150,
+          "time": 44
+        },
+        {
+          "lr": "0,3",
+          "f1": 0.81,
+          "sd": 0.018,
+          "recall": 0.72,
+          "trees": 110,
+          "time": 41
+        }
+      ],
+      "sample": {
+        "n": 5,
+        "what": "semillas por valor"
+      }
     },
     {
       "type": "decisions",
       "title": "Se queda 0,05; se descarta 0,01",
       "items": [
-        { "decision": "Usar learning rate 0,05", "status": "chosen", "why": "Mejor F1 y recall en validación con las 5 semillas; 17 s más de entrenamiento es aceptable." },
-        { "decision": "Learning rate 0,01", "status": "discarded", "why": "Queda 0,06 de F1 por debajo de 0,05 y tarda más del triple." },
-        { "decision": "Ajustar max_depth junto con el learning rate", "status": "pending", "why": "En este barrido solo se movió un hiperparámetro." }
+        {
+          "decision": "Usar learning rate 0,05",
+          "status": "chosen",
+          "why": "Mejor F1 y recall en validación con las 5 semillas; 17 s más de entrenamiento es aceptable."
+        },
+        {
+          "decision": "Learning rate 0,01",
+          "status": "discarded",
+          "why": "Queda 0,06 de F1 por debajo de 0,05 y tarda más del triple."
+        },
+        {
+          "decision": "Ajustar max_depth junto con el learning rate",
+          "status": "pending",
+          "why": "En este barrido solo se movió un hiperparámetro."
+        }
       ]
+    },
+    {
+      "type": "note",
+      "label": "Estado",
+      "tone": "good",
+      "text": "El modelo con learning rate 0,05 quedó guardado como candidato y pasa los tests de la rama."
     },
     {
       "type": "caveats",

@@ -47,3 +47,7 @@ def with_unit(text, unit, lang):
     if unit == "%" and lang == "en":
         return text + unit
     return text + NBSP + unit
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)

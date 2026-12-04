@@ -5,6 +5,7 @@ body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--font-b
 h1,h2,h3{font-family:var(--font-heading)}
 h1{font-size:28px;line-height:1.2;margin:0 0 4px;font-weight:650;letter-spacing:-.01em}
 h2{font-size:20px;line-height:1.3;margin:0 0 4px;font-weight:620}
+h3{font-size:15px;line-height:1.35;margin:0 0 4px;font-weight:620}
 p{max-width:80ch}
 a{color:var(--s1)}
 code{font:11.5px var(--font-mono);color:var(--muted)}
@@ -41,6 +42,17 @@ section.block{background:var(--surface);border:1px solid var(--ring);border-radi
 .num{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 .num::before{counter-increment:section;content:counter(section) " · "}
 .lead{color:var(--ink2);margin:0 0 14px;max-width:72ch}
+.sub + .sub{margin-top:20px;padding-top:18px;border-top:1px solid var(--grid)}
+.sub h3{font-size:16px}
+.sub .lead{margin-bottom:10px}
+.warnbar{display:inline-block;font-size:13px;background:color-mix(in oklab,var(--warn) 18%,var(--surface));border-radius:var(--r-small);padding:6px 10px;margin:0 0 8px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:8px}
+.card{border:1px solid var(--ring);border-radius:var(--r-card);padding:14px 16px;background:var(--page);break-inside:avoid}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:4px 0;font-size:13.5px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.chip{font-size:12px;color:var(--ink2);background:var(--wash);border-radius:var(--r-pill);padding:2px 8px}
 
 .chart{width:100%;height:320px;margin-top:8px}
 .chart.failed{height:auto;padding:14px 16px;background:var(--wash);border-radius:var(--r-small);color:var(--ink2);font-size:13.5px}
@@ -75,6 +87,10 @@ table.data tr.highlight td{background:var(--wash)}
 .notice > b{flex:none;font-size:15px;line-height:1.4}
 .notice ul{margin:0;padding-left:18px;font-size:13.5px}
 .notice li{margin:3px 0}
+.notice p{margin:0;font-size:13.5px}
+.notice.info{background:color-mix(in oklab,var(--s1) 8%,var(--surface));border-color:color-mix(in oklab,var(--s1) 30%,transparent)}
+.notice.good{background:color-mix(in oklab,var(--good) 9%,var(--surface));border-color:color-mix(in oklab,var(--good) 32%,transparent)}
+.notice.good > b{color:var(--oktext)}
 
 .steps{margin:6px 0 0;padding-left:22px}
 .steps li{margin:4px 0;padding-left:2px}
@@ -98,7 +114,7 @@ table.data tr.highlight td{background:var(--wash)}
   .topbar .theme{display:none}
   .topbar{position:static;border:none;background:none;backdrop-filter:none}
   section.block{border:none;padding:8px 0;margin:10px 0;background:none}
-  .kpi,.notice,.decisions li{break-inside:avoid}
-  .num,h2{break-after:avoid}
+  .kpi,.card,.notice,.decisions li{break-inside:avoid}
+  .num,h2,h3{break-after:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

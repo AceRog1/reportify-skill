@@ -23,7 +23,9 @@ class Context:
         return escape(value)
 
     def num(self, value, decimals=None, unit=""):
-        return with_unit(number(value, self.lang, decimals), unit, self.lang)
+        if value is None:
+            return "—"
+        return escape(with_unit(number(value, self.lang, decimals), unit, self.lang))
 
 
 def esc(value):
@@ -32,6 +34,11 @@ def esc(value):
 
 def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def is_numeric_column(values):
+    present = [v for v in values if v is not None]
+    return bool(present) and all(is_number(v) for v in present)
 
 
 def section(block, ctx, body):
@@ -72,8 +79,8 @@ def kpi_card(item, ctx):
     return (
         '<div class="kpi">'
         f'<div class="l">{esc(item["label"])}</div>'
-        f'<div class="v">{esc(ctx.num(after, decimals, unit))}</div>'
-        f'<div class="s"><span class="before">{ctx.t("kpi.before")} {esc(ctx.num(before, decimals, unit))}</span> '
+        f'<div class="v">{ctx.num(after, decimals, unit)}</div>'
+        f'<div class="s"><span class="before">{ctx.t("kpi.before")} {ctx.num(before, decimals, unit)}</span> '
         f"{kpi_change(item, decimals, ctx)}</div>"
         f"{note}</div>"
     )
@@ -95,40 +102,50 @@ def kpi_change(item, decimals, ctx):
 
 def table(block, ctx):
     columns, rows = block["columns"], block["rows"]
-    numeric = [all(is_number(row.get(c["key"])) for row in rows if row.get(c["key"]) is not None) for c in columns]
+    values = [[row.get(c["key"]) for row in rows] for c in columns]
+    numeric = [is_numeric_column(column_values) for column_values in values]
+    decimals = [c.get("decimals", decimals_of(*v)) for c, v in zip(columns, values)]
     headers = [esc(c["label"]) for c in columns]
-    cells = [[table_cell(row.get(c["key"]), c, ctx) for c in columns] for row in rows]
+    cells = [
+        [table_cell(row.get(c["key"]), c, decimals[i], ctx) for i, c in enumerate(columns)]
+        for row in rows
+    ]
     highlighted = {i for i, row in enumerate(rows) if row.get("highlight")}
     return data_table(headers, cells, numeric, highlighted)
 
 
-def table_cell(value, column, ctx):
-    if value is None:
-        return "—"
-    if is_number(value):
-        return esc(ctx.num(value, column.get("decimals"), column.get("unit", "")))
+def table_cell(value, column, decimals, ctx):
+    if value is None or is_number(value):
+        return ctx.num(value, decimals, column.get("unit", ""))
     return esc(value)
+
+
+def chart_values(block):
+    for series in block["series"]:
+        for value in series["values"]:
+            yield from value if isinstance(value, list) else [value]
 
 
 def chart(block, ctx):
     chart_id = f"chart-{len(ctx.charts) + 1}"
+    decimals = block.get("decimals", decimals_of(*chart_values(block)))
     ctx.charts.append({
         "id": chart_id,
         "kind": block["chart"],
         "x": block.get("x", {}),
         "y": block.get("y", {}),
         "series": block["series"],
-        "decimals": block.get("decimals"),
+        "decimals": decimals,
     })
     label = esc(block.get("title", ""))
     box = f'<div class="chart" id="{chart_id}" role="img" aria-label="{label}"></div>'
-    return box + f'<details class="data"><summary>{ctx.t("data")}</summary>{chart_data(block, ctx)}</details>'
+    data = chart_data(block, decimals, ctx)
+    return box + f'<details class="data"><summary>{ctx.t("data")}</summary>{data}</details>'
 
 
-def chart_data(block, ctx):
+def chart_data(block, decimals, ctx):
     x_label = esc(block.get("x", {}).get("label", ""))
     y_label = esc(block.get("y", {}).get("label", ""))
-    decimals = block.get("decimals")
     if block["chart"] == "scatter":
         rows = [
             [esc(s["name"]), ctx.num(x, decimals), ctx.num(y, decimals)]

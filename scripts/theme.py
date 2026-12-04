@@ -5,7 +5,7 @@ THEMES = Path(__file__).parent.parent / "themes"
 
 
 def load_theme(name="reportify"):
-    theme = json.loads((THEMES / name / "theme.json").read_text())
+    theme = json.loads((THEMES / name / "theme.json").read_text(encoding="utf-8"))
     theme["font"].setdefault("heading", theme["font"]["body"])
     return theme
 
@@ -44,5 +44,6 @@ def theme_css(theme):
     return (
         f":root{{color-scheme:light;{shared}{light}}}\n"
         f'@media (prefers-color-scheme: dark){{:root:not([data-theme="light"]){{color-scheme:dark;{dark}}}}}\n'
-        f':root[data-theme="dark"]{{color-scheme:dark;{dark}}}'
+        f':root[data-theme="dark"]{{color-scheme:dark;{dark}}}\n'
+        f'@media print{{:root[data-theme],:root:not([data-theme]){{color-scheme:light;{light}}}}}'
     )

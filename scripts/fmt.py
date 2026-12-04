@@ -1,25 +1,37 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 MINUS = "−"
 NBSP = " "
+MAX_DECIMALS = 6
 
 
 def decimals_of(*values):
-    places = [len(repr(v).split(".")[1]) for v in values if isinstance(v, float) and "." in repr(v)]
-    return min(max(places, default=0), 3)
+    places = [
+        -Decimal(repr(round(v, MAX_DECIMALS))).normalize().as_tuple().exponent
+        for v in values
+        if isinstance(v, float)
+    ]
+    return max([0, *places])
+
+
+def rounded(value, decimals):
+    step = Decimal(1).scaleb(-decimals)
+    return Decimal(repr(value)).quantize(step, rounding=ROUND_HALF_UP)
 
 
 def number(value, lang, decimals=None):
     if decimals is None:
         decimals = decimals_of(value)
-    rounded = round(value, decimals)
-    text = f"{abs(rounded):,.{decimals}f}"
+    exact = rounded(value, decimals)
+    text = f"{abs(exact):,.{decimals}f}"
     if lang == "es":
         text = spanish_separators(text)
-    return MINUS + text if rounded < 0 else text
+    return MINUS + text if exact < 0 else text
 
 
 def signed(value, lang, decimals):
     text = number(value, lang, decimals)
-    return "+" + text if round(value, decimals) > 0 else text
+    return "+" + text if rounded(value, decimals) > 0 else text
 
 
 def spanish_separators(text):

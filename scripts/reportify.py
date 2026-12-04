@@ -10,10 +10,11 @@ ROOT = Path(__file__).parent.parent
 ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
 ECHARTS_SRI = "sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD"
 THEME_CHOICES = ("auto", "light", "dark")
+ARROWS = {"prev": "◂", "next": "▸"}
 
 
 def read(path):
-    return (ROOT / path).read_text()
+    return (ROOT / path).read_text(encoding="utf-8")
 
 
 def first(blocks, kind):
@@ -48,7 +49,11 @@ def render(report, theme_name="reportify", nav=None):
         hero=hero(report, tldr, kpis, ctx),
         sections="\n".join(sections),
         footer=ctx.t("footer"),
-        data=script_json({"lang": lang, "chartFailed": ctx.text["chart_failed"], "charts": ctx.charts}),
+        data=script_json({
+            "lang": lang,
+            "chartFailed": ctx.text["chart_failed"],
+            "charts": ctx.charts,
+        }),
         echarts_url=ECHARTS_URL,
         echarts_sri=ECHARTS_SRI,
         js=read("templates/report.js"),
@@ -56,21 +61,22 @@ def render(report, theme_name="reportify", nav=None):
 
 
 def topbar(report, ctx, nav):
-    where = " · ".join(esc(part) for part in (nav.get("version"), report.get("date")) if part)
+    parts = [f'<b>{ctx.t("nav.report")}</b>']
+    parts += [esc(part) for part in (nav.get("version"), report.get("date")) if part]
     return (
         version_link("prev", nav.get("prev"), ctx)
-        + f'<span class="where"><b>{ctx.t("nav.report")}</b> · {where}</span>'
+        + f'<span class="where">{" · ".join(parts)}</span>'
         + version_link("next", nav.get("next"), ctx)
     )
 
 
 def version_link(direction, target, ctx):
     title = ctx.t(f"nav.{direction}")
-    arrow = '<span class="arrow">◂</span>' if direction == "prev" else '<span class="arrow">▸</span>'
+    arrow = f'<span class="arrow">{ARROWS[direction]}</span>'
     if not target:
         return f'<span class="version {direction}" aria-disabled="true" title="{title}">{arrow}</span>'
-    label = esc(target["label"])
-    text = f"{arrow} {label}" if direction == "prev" else f"{label} {arrow}"
+    pieces = [arrow, esc(target["label"])]
+    text = " ".join(pieces if direction == "prev" else reversed(pieces))
     return f'<a class="version {direction}" href="{esc(target["href"])}" title="{title}">{text}</a>'
 
 
@@ -98,8 +104,8 @@ def main():
     render_command.add_argument("--theme", default="reportify")
     args = parser.parse_args()
 
-    report = json.loads(args.report.read_text())
-    args.out.write_text(render(report, args.theme))
+    report = json.loads(args.report.read_text(encoding="utf-8"))
+    args.out.write_text(render(report, args.theme), encoding="utf-8")
     print(f"OK → {args.out}")
 
 

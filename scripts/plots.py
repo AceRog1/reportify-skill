@@ -1,7 +1,7 @@
 import math
 
 from fmt import decimals_of
-from parts import SMALL_SAMPLE, change_mark, data_table, esc, verdict
+from parts import SMALL_SAMPLE, change_mark, data_table, esc, legend, verdict
 
 STEPS = (1, 2, 5, 10)
 MARKS = {"pass": ("ok", "✓"), "doubt": ("unsure", "≈"), "fail": ("bad", "✕")}
@@ -79,12 +79,6 @@ def frame(kind, rows, scale, ctx, noted, line=None, line_label=""):
     axis = f'<div class="prow axis"><div></div><div class="track">{labels}</div>{empty}</div>'
     css = f"plot {kind} noted" if noted else f"plot {kind}"
     return f'<div class="{css}" style="--n:{scale.intervals}">{head}{rows}{axis}</div>'
-
-
-def legend(entries):
-    if not entries:
-        return ""
-    return '<div class="legend">' + "".join(f"<span>{entry}</span>" for entry in entries) + "</div>"
 
 
 def role_keys(rows, ctx):

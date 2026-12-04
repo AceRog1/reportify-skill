@@ -27,7 +27,8 @@
     "note": "Note",
     "decisions": "Decisions",
     "caveats": "Caveats",
-    "next": "Next steps"
+    "next": "Next steps",
+    "matrix": "Matrix"
   },
   "decisions": {
     "chosen": "chosen",

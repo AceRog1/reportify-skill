@@ -46,6 +46,12 @@ def state_pill(state, text):
     return pill(css, symbol, text)
 
 
+def legend(entries):
+    if not entries:
+        return ""
+    return '<div class="legend">' + "".join(f"<span>{entry}</span>" for entry in entries) + "</div>"
+
+
 def chips(texts):
     if not texts:
         return ""

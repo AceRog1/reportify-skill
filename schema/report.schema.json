@@ -62,6 +62,9 @@
           "$ref": "#/$defs/table"
         },
         {
+          "$ref": "#/$defs/matrix"
+        },
+        {
           "$ref": "#/$defs/cards"
         },
         {
@@ -88,6 +91,9 @@
         },
         {
           "$ref": "#/$defs/table"
+        },
+        {
+          "$ref": "#/$defs/matrix"
         },
         {
           "$ref": "#/$defs/cards"
@@ -786,6 +792,110 @@
           }
         }
       }
+    },
+    "matrix": {
+      "description": "Qué opción sirve en cada caso. Cada fila lleva en «cells» un estado por columna: pass, doubt, fail o na.",
+      "type": "object",
+      "required": [
+        "type",
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "matrix"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "lead": {
+          "$ref": "#/$defs/text"
+        },
+        "detail": {
+          "type": "boolean"
+        },
+        "caption": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        },
+        "sample": {
+          "$ref": "#/$defs/sample"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/matrix-column"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/matrix-row"
+          }
+        }
+      }
+    },
+    "matrix-column": {
+      "description": "«label» es corto (va sobre una celda estrecha); «note» lo explica en la leyenda.",
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "matrix-row": {
+      "type": "object",
+      "required": [
+        "label",
+        "cells"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "cells": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/state"
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "group": {
+          "description": "Subtítulo que agrupa filas seguidas.",
+          "$ref": "#/$defs/text"
+        },
+        "highlight": {
+          "type": "boolean"
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "pass",
+        "doubt",
+        "fail",
+        "na"
+      ]
     },
     "tags": {
       "type": "array",

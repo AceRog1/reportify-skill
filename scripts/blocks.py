@@ -2,10 +2,10 @@ from dataclasses import dataclass, field
 from html import escape
 
 from fmt import decimals_of, is_number, number, with_unit
-from parts import SMALL_SAMPLE, change_mark, chips, data_table, esc, pill, verdict
+from parts import SMALL_SAMPLE, STATES, change_mark, chips, data_table, esc, legend, pill, verdict
 from plots import PLOTS
 
-FRAMED = {"chart", "table"}
+FRAMED = {"chart", "table", "matrix"}
 NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
 DECISION_STATUS = {
     "chosen": ("good", "✓"),
@@ -191,6 +191,42 @@ def chart_data(block, decimals, ctx):
     return data_table([x_label] + names, rows, [False] + [True] * len(names))
 
 
+def swatch(state, title=""):
+    css, symbol = STATES[state]
+    hint = f' title="{title}"' if title else ""
+    return f'<span class="sw {css}"{hint}>{symbol}</span>'
+
+
+def matrix(block, ctx):
+    columns, rows = block["columns"], block["rows"]
+    used = [state for state in STATES if any(state in row["cells"] for row in rows)]
+    states = legend([swatch(state) + ctx.t("states." + state) for state in used])
+    notes = legend([f'<b>{esc(c["label"])}</b> {esc(c["note"])}' for c in columns if c.get("note")])
+    groups = {}
+    for row in rows:
+        groups.setdefault(row.get("group", ""), []).append(row)
+    families = "".join(matrix_group(name, members, columns, ctx) for name, members in groups.items())
+    grid = f'<div class="fams" style="--cols:{len(columns)}">{families}</div>'
+    return states + notes + grid + figure_notes(block, ctx)
+
+
+def matrix_group(name, rows, columns, ctx):
+    title = f"{esc(name)} · {len(rows)}" if name else ""
+    head = f'<span class="fam">{title}</span>' + "".join(f"<span>{esc(c['label'])}</span>" for c in columns)
+    body = "".join(matrix_row(row, columns, ctx) for row in rows)
+    return f'<div><div class="mrow hd">{head}</div>{body}</div>'
+
+
+def matrix_row(row, columns, ctx):
+    tags = "".join(f'<span class="tag">{esc(tag)}</span>' for tag in row.get("tags", []))
+    css = "mname strong" if row.get("highlight") else "mname"
+    cells = "".join(
+        swatch(state, f'{esc(column["label"])}: {ctx.t("states." + state)}')
+        for state, column in zip(row["cells"], columns)
+    )
+    return f'<div class="mrow"><span class="{css}">{esc(row["label"])}{tags}</span>{cells}</div>'
+
+
 def decisions(block, ctx):
     items = "".join(decision(item, ctx) for item in block["items"])
     return f'<ol class="decisions">{items}</ol>'
@@ -232,6 +268,7 @@ BLOCKS = {
     "kpi-delta": kpi_delta,
     "table": table,
     "chart": chart,
+    "matrix": matrix,
     "cards": cards,
     "note": note,
     "decisions": decisions,

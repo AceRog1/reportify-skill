@@ -119,6 +119,11 @@ def check_heatmap(block, path, problems):
         problems.add(f"{path}.bins", "bins_order")
 
 
+def check_matrix(block, path, problems):
+    for i, row in enumerate(block["rows"]):
+        check_row_length(row["cells"], block["columns"], f"{path}.rows[{i}].cells", problems)
+
+
 def check_row_length(cells, columns, path, problems):
     if cells is not None and len(cells) != len(columns):
         problems.add(path, "row_length", count=len(cells), expected=len(columns))
@@ -161,4 +166,5 @@ CHECKS = {
     "kpi-delta": check_figures,
     "chart": check_chart,
     "table": check_table,
+    "matrix": check_matrix,
 }

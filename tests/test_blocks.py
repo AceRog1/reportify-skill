@@ -341,6 +341,53 @@ class KpiTargetTest(PageTest):
         html = self.page(self.figure(value=98.9, target=90), lang="en")
         self.assertIn("✓ " + ENGLISH["kpi"]["meets"].format(target="90%"), html)
 
+def matrix(*rows, **fields):
+    columns = [{"label": "R1", "note": "PDF"}, {"label": "R2"}]
+    rows = rows or ({"label": "Lector A", "cells": ["pass", "fail"]},)
+    return {"type": "matrix", "columns": columns, "rows": list(rows), **fields}
+
+
+class MatrixTest(PageTest):
+    def block(self, *rows, lang="es", **fields):
+        return self.only_block(self.page(matrix(*rows, **fields), lang=lang), "matrix")
+
+    def test_each_cell_has_symbol_and_word(self):
+        block = self.block({"label": "Lector A", "cells": ["pass", "doubt"]}, {"label": "Lector B", "cells": ["fail", "na"]})
+        for state, symbol in (("pass", "✓"), ("doubt", "≈"), ("fail", "✕"), ("na", "·")):
+            word = SPANISH["states"][state]
+            self.assertRegex(block, rf'title="R[12]: {word}">{symbol}</span>')
+
+    def test_legend_only_explains_the_states_in_use(self):
+        legend = self.block().split('class="fams"')[0]
+        self.assertIn(SPANISH["states"]["pass"], legend)
+        self.assertIn(SPANISH["states"]["fail"], legend)
+        self.assertNotIn(SPANISH["states"]["doubt"], legend)
+
+    def test_column_notes_go_in_the_legend(self):
+        self.assertIn("<b>R1</b> PDF", self.block())
+
+    def test_groups_get_a_title_with_their_count(self):
+        rows = [
+            {"label": "Lector A", "cells": ["pass", "fail"], "group": "PDF"},
+            {"label": "Lector B", "cells": ["pass", "pass"], "group": "PDF"},
+            {"label": "OCR", "cells": ["na", "doubt"], "group": "Imagen"},
+        ]
+        block = self.block(*rows)
+        self.assertIn('<span class="fam">PDF · 2</span>', block)
+        self.assertIn('<span class="fam">Imagen · 1</span>', block)
+
+    def test_tags_and_highlight(self):
+        block = self.block({"label": "Lector A", "cells": ["pass", "fail"], "tags": ["licencia"], "highlight": True})
+        self.assertIn('<span class="mname strong">Lector A<span class="tag">licencia</span></span>', block)
+
+    def test_english_words(self):
+        self.assertIn(ENGLISH["states"]["fail"], self.block(lang="en"))
+
+    def test_texts_are_escaped(self):
+        row = {"label": MARKUP, "cells": ["pass", "fail"], "tags": [MARKUP], "group": MARKUP}
+        html = self.page(matrix(row))
+        self.assertNotIn(MARKUP, html)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

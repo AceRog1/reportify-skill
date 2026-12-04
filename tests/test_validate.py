@@ -14,8 +14,9 @@ CLI = ROOT / "scripts" / "reportify.py"
 SPANISH = json.loads((ROOT / "i18n" / "es.json").read_text(encoding="utf-8"))
 ENGLISH = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
-TOP_LEVEL_BLOCKS = "tldr, section, kpi-delta, chart, table, cards, note, decisions, caveats, next"
-INNER_BLOCKS = "kpi-delta, chart, table, cards, note, decisions, caveats, next"
+NEW_BLOCKS = "matrix"
+TOP_LEVEL_BLOCKS = f"tldr, section, kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
+INNER_BLOCKS = f"kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
 CHART_KINDS = "line, bar, scatter, dots, hbar, before-after, heatmap"
 
@@ -361,6 +362,22 @@ class ReviewCasesTest(ProblemAssertions):
     def test_values_in_messages_are_written_as_json(self):
         expected = says("blocks[1].type", "block_type", value='["note"]', options=TOP_LEVEL_BLOCKS)
         self.assertProblem(report_with({"type": ["note"]}), expected)
+
+
+class MatrixProblemsTest(ProblemAssertions):
+    def matrix(self, cells):
+        return {"type": "matrix", "columns": [{"label": "R1"}, {"label": "R2"}], "rows": [{"label": "A", "cells": cells}]}
+
+    def test_matrix_passes(self):
+        self.assertEqual(validate(report_with(self.matrix(["pass", "na"])), SPANISH), [])
+
+    def test_one_cell_per_column(self):
+        expected = says("blocks[1].rows[0].cells", "row_length", count=1, expected=2)
+        self.assertExactProblem(report_with(self.matrix(["pass"])), expected)
+
+    def test_unknown_state(self):
+        expected = says("blocks[1].rows[0].cells[1]", "enum", value="ok", options="pass, doubt, fail, na")
+        self.assertProblem(report_with(self.matrix(["pass", "ok"])), expected)
 
 
 class FigureTest(ProblemAssertions):

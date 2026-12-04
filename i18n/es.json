@@ -27,7 +27,8 @@
     "note": "Nota",
     "decisions": "Decisiones",
     "caveats": "Advertencias",
-    "next": "Siguientes pasos"
+    "next": "Siguientes pasos",
+    "matrix": "Matriz"
   },
   "decisions": {
     "chosen": "elegida",

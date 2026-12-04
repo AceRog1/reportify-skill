@@ -30,7 +30,7 @@ def colors_in(mode):
 class ReportifyThemeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.theme = json.loads(THEME.read_text())
+        cls.theme = json.loads(THEME.read_text(encoding="utf-8"))
         cls.modes = {"light": cls.theme["light"], "dark": cls.theme["dark"]}
 
     def test_both_modes_have_every_base_token(self):

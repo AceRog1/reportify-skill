@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<script>$boot</script>
+<style>
+$theme_css
+$css
+</style>
+</head>
+<body class="theme-$theme_name">
+<nav class="topbar">
+  <div class="in">
+    $topbar
+    <div class="theme" role="group" aria-label="$theme_label">$theme_buttons</div>
+  </div>
+</nav>
+<div class="wrap">
+  <header class="hero">$hero</header>
+  <main>
+$sections
+  </main>
+  <footer class="foot">$footer</footer>
+</div>
+<script type="application/json" id="report-data">$data</script>
+<script src="$echarts_url" integrity="$echarts_sri" crossorigin="anonymous"></script>
+<script>
+$js
+</script>
+</body>
+</html>

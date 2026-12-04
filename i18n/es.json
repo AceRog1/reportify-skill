@@ -1,0 +1,18 @@
+{
+  "theme": { "label": "Tema", "auto": "Auto", "light": "Claro", "dark": "Oscuro" },
+  "nav": { "report": "Informe", "prev": "Versión anterior", "next": "Versión siguiente" },
+  "kpi": { "before": "antes", "better": "mejora", "worse": "empeora", "same": "igual" },
+  "labels": {
+    "kpi-delta": "Cifras clave",
+    "chart": "Gráfico",
+    "table": "Tabla",
+    "decisions": "Decisiones",
+    "caveats": "Advertencias",
+    "next": "Siguientes pasos"
+  },
+  "decisions": { "chosen": "elegida", "discarded": "descartada", "pending": "pendiente" },
+  "detail": "Ver el detalle",
+  "data": "Ver los datos",
+  "chart_failed": "No se pudo cargar la librería de gráficos. Las cifras están en «Ver los datos».",
+  "footer": "Generado con reportify"
+}

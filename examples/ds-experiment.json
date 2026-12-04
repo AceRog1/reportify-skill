@@ -1,0 +1,100 @@
+{
+  "project": "modelo-churn",
+  "date": "2026-12-04",
+  "lang": "es",
+  "kind": "change",
+  "blocks": [
+    {
+      "type": "tldr",
+      "headline": "Learning rate 0,05: el F1 sube de 0,81 a 0,86 y entrenar tarda 17 s más",
+      "lines": [
+        "Se probaron 6 valores de learning rate, con 5 semillas cada uno.",
+        "0,05 gana en F1 y en recall; desde 0,1 el modelo empieza a sobreajustar.",
+        "El costo: el entrenamiento pasa de 41 s a 58 s."
+      ]
+    },
+    {
+      "type": "kpi-delta",
+      "items": [
+        { "label": "F1 macro (validación)", "before": 0.81, "after": 0.86, "better": "higher", "note": "media de 5 semillas" },
+        { "label": "Recall clase churn", "before": 0.72, "after": 0.8, "decimals": 2, "better": "higher" },
+        { "label": "Log loss", "before": 0.412, "after": 0.351, "better": "lower" },
+        { "label": "Tiempo de entrenamiento", "before": 41, "after": 58, "unit": "s", "better": "lower" }
+      ]
+    },
+    {
+      "type": "chart",
+      "label": "Barrido de learning rate",
+      "title": "0,05 es el mejor en validación (F1 0,86); con más, entrenamiento y validación se separan",
+      "lead": "Cada punto es la media de 5 semillas. La línea punteada es entrenamiento.",
+      "chart": "line",
+      "x": { "label": "learning rate", "values": ["0,01", "0,03", "0,05", "0,1", "0,2", "0,3"] },
+      "y": { "label": "F1 macro" },
+      "decimals": 2,
+      "series": [
+        { "name": "validación", "values": [0.8, 0.84, 0.86, 0.85, 0.83, 0.81] },
+        { "name": "entrenamiento", "values": [0.82, 0.87, 0.9, 0.93, 0.96, 0.98] }
+      ]
+    },
+    {
+      "type": "chart",
+      "label": "Costo",
+      "title": "Bajar el learning rate alarga el entrenamiento: 58 s con 0,05, 190 s con 0,01",
+      "chart": "bar",
+      "x": { "label": "learning rate", "values": ["0,01", "0,03", "0,05", "0,1", "0,2", "0,3"] },
+      "y": { "label": "segundos" },
+      "decimals": 0,
+      "series": [
+        { "name": "tiempo de entrenamiento", "values": [190, 84, 58, 49, 44, 41] }
+      ]
+    },
+    {
+      "type": "table",
+      "label": "Experimentos",
+      "title": "6 corridas, 5 semillas cada una",
+      "detail": true,
+      "columns": [
+        { "key": "lr", "label": "Learning rate" },
+        { "key": "f1", "label": "F1 macro", "decimals": 3 },
+        { "key": "sd", "label": "Desv. entre semillas", "decimals": 3 },
+        { "key": "recall", "label": "Recall churn", "decimals": 2 },
+        { "key": "trees", "label": "Árboles" },
+        { "key": "time", "label": "Tiempo", "unit": "s" }
+      ],
+      "rows": [
+        { "lr": "0,01", "f1": 0.802, "sd": 0.006, "recall": 0.74, "trees": 1840, "time": 190 },
+        { "lr": "0,03", "f1": 0.841, "sd": 0.008, "recall": 0.77, "trees": 720, "time": 84 },
+        { "lr": "0,05", "f1": 0.861, "sd": 0.007, "recall": 0.8, "trees": 460, "time": 58, "highlight": true },
+        { "lr": "0,1", "f1": 0.852, "sd": 0.011, "recall": 0.79, "trees": 260, "time": 49 },
+        { "lr": "0,2", "f1": 0.83, "sd": 0.014, "recall": 0.76, "trees": 150, "time": 44 },
+        { "lr": "0,3", "f1": 0.81, "sd": 0.018, "recall": 0.72, "trees": 110, "time": 41 }
+      ]
+    },
+    {
+      "type": "decisions",
+      "title": "Se queda 0,05; se descarta 0,01",
+      "items": [
+        { "decision": "Usar learning rate 0,05", "status": "chosen", "why": "Mejor F1 y recall en validación con las 5 semillas; 17 s más de entrenamiento es aceptable." },
+        { "decision": "Learning rate 0,01", "status": "discarded", "why": "Queda 0,06 de F1 por debajo de 0,05 y tarda más del triple." },
+        { "decision": "Ajustar max_depth junto con el learning rate", "status": "pending", "why": "En este barrido solo se movió un hiperparámetro." }
+      ]
+    },
+    {
+      "type": "caveats",
+      "title": "La ventaja sobre 0,1 es pequeña",
+      "items": [
+        "Una sola partición de validación: con otra partición la mejora puede cambiar.",
+        "Entre 0,05 y 0,1 hay 0,009 de F1, dentro de la variación entre semillas (hasta 0,011).",
+        "El tiempo se midió en una sola máquina y sin otras cargas."
+      ]
+    },
+    {
+      "type": "next",
+      "items": [
+        "Validación cruzada de 5 particiones con 0,05 y 0,1.",
+        "Barrido conjunto de max_depth y learning rate.",
+        "Medir el tiempo de inferencia, no solo el de entrenamiento."
+      ]
+    }
+  ]
+}

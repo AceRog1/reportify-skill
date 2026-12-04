@@ -44,9 +44,16 @@ section.block{background:var(--surface);border:1px solid var(--ring);border-radi
 .num::before{counter-increment:section;content:counter(section) " · "}
 .lead{color:var(--ink2);margin:0 0 14px;max-width:72ch}
 .sub{margin-top:14px}
-.sub + .sub:has(> h3){margin-top:20px;padding-top:18px;border-top:1px solid var(--grid)}
+.sub:not(.frame) + .sub:not(.frame):has(> h3){margin-top:20px;padding-top:18px;border-top:1px solid var(--grid)}
 .sub h3{font-size:16px}
 .sub .lead{margin-bottom:10px}
+.frame{background:var(--page);border:1px solid var(--ring);border-radius:var(--r-card);padding:14px 16px 12px}
+.frame h3{font-size:15px}
+.frame .lead{font-size:13.5px;margin-bottom:6px}
+.frame .chart{height:300px}
+h2 + .chips,h3 + .chips{margin:6px 0 8px}
+.caption{font-size:12.5px;color:var(--ink2);margin:6px 0 0;max-width:80ch}
+.caption code{font-size:12px;overflow-wrap:anywhere}
 .warnbar{display:inline-block;font-size:13px;background:color-mix(in oklab,var(--warn) 18%,var(--surface));border-radius:var(--r-small);padding:6px 10px;margin:0 0 8px}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:8px}
@@ -116,7 +123,7 @@ table.data tr.highlight td{background:var(--wash)}
   .topbar .theme{display:none}
   .topbar{position:static;border:none;background:none;backdrop-filter:none}
   section.block{border:none;padding:8px 0;margin:10px 0;background:none}
-  .kpi,.card,.notice,.decisions li{break-inside:avoid}
+  .kpi,.card,.frame,.notice,.decisions li{break-inside:avoid}
   .num,h2,h3{break-after:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

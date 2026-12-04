@@ -4,6 +4,7 @@ from html import escape
 from fmt import decimals_of, is_number, number, signed, with_unit
 
 SMALL_SAMPLE = 30
+FRAMED = {"chart", "table"}
 NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
 DECISION_STATUS = {
     "chosen": ("good", "✓"),
@@ -51,14 +52,31 @@ def render_block(block, ctx):
 
 
 def render_subsection(block, ctx):
-    return f'<div class="sub" data-block="{block["type"]}">{heading(block, "h3")}{body_of(block, ctx)}</div>'
+    css = "sub frame" if block["type"] in FRAMED else "sub"
+    return f'<div class="{css}" data-block="{block["type"]}">{heading(block, "h3")}{body_of(block, ctx)}</div>'
 
 
 def heading(block, tag):
     head = f"<{tag}>{esc(block['title'])}</{tag}>" if block.get("title") else ""
+    head += chips(block.get("tags", []))
     if block.get("lead"):
         head += f'<p class="lead">{esc(block["lead"])}</p>'
     return head
+
+
+def chips(texts):
+    if not texts:
+        return ""
+    return '<div class="chips">' + "".join(f'<span class="chip">{esc(text)}</span>' for text in texts) + "</div>"
+
+
+def figure_notes(block, ctx):
+    notes = ""
+    if block.get("caption"):
+        notes += f'<p class="caption">{esc(block["caption"])}</p>'
+    if block.get("source"):
+        notes += f'<p class="caption">{ctx.t("source")}: <code>{esc(block["source"])}</code></p>'
+    return notes
 
 
 def sample_warning(block, ctx):
@@ -135,7 +153,7 @@ def table(block, ctx):
         for row in rows
     ]
     highlighted = {i for i, row in enumerate(rows) if row.get("highlight")}
-    return data_table(headers, cells, numeric, highlighted)
+    return data_table(headers, cells, numeric, highlighted) + figure_notes(block, ctx)
 
 
 def table_cell(value, column, decimals, ctx):
@@ -166,7 +184,8 @@ def chart(block, ctx):
     label = esc(block.get("title", ""))
     box = f'<div class="chart" id="{chart_id}" role="img" aria-label="{label}"></div>'
     data = chart_data(block, decimals, ctx)
-    return box + f'<details class="data"><summary>{ctx.t("data")}</summary>{data}</details>'
+    details = f'<details class="data"><summary>{ctx.t("data")}</summary>{data}</details>'
+    return box + figure_notes(block, ctx) + details
 
 
 def chart_data(block, decimals, ctx):
@@ -205,10 +224,8 @@ def cards(block, ctx):
 
 
 def card(item):
-    chips = "".join(f'<span class="chip">{esc(chip)}</span>' for chip in item.get("chips", []))
-    chips = f'<div class="chips">{chips}</div>' if chips else ""
     text = f"<p>{esc(item['text'])}</p>" if item.get("text") else ""
-    return f'<div class="card"><h3>{esc(item["title"])}</h3>{chips}{text}</div>'
+    return f'<div class="card"><h3>{esc(item["title"])}</h3>{chips(item.get("chips", []))}{text}</div>'
 
 
 def note(block, ctx):

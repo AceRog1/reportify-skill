@@ -34,6 +34,7 @@
   },
   "detail": "Ver el detalle",
   "data": "Ver los datos",
+  "source": "Fuente",
   "small_sample": "Solo {n} {what}: orientativo.",
   "chart_failed": "No se pudo cargar la librería de gráficos. Las cifras están en «Ver los datos».",
   "footer": "Generado con reportify",

@@ -311,5 +311,43 @@ class KpiVerdictTest(PageTest):
         self.assertEqual(self.verdicts_in(html, ENGLISH), ["better"])
 
 
+
+def framed_chart(**fields):
+    chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}
+    return {**chart, **fields}
+
+
+class FrameTest(PageTest):
+    def test_charts_and_tables_in_a_section_get_a_frame(self):
+        table = {"type": "table", "columns": [{"key": "a", "label": "A"}], "rows": [{"a": 1}]}
+        html = self.page({"type": "section", "blocks": [framed_chart(), table, note()]})
+        self.assertIn('<div class="sub frame" data-block="chart">', html)
+        self.assertIn('<div class="sub frame" data-block="table">', html)
+        self.assertIn('<div class="sub" data-block="note">', html)
+
+    def test_frame_title_tags_and_description(self):
+        chart = framed_chart(title="F1 por learning rate", tags=["validación", "5 semillas"], lead="Media de 5.")
+        html = self.page({"type": "section", "blocks": [chart]})
+        self.assertIn("<h3>F1 por learning rate</h3>", html)
+        self.assertIn('<span class="chip">validación</span><span class="chip">5 semillas</span>', html)
+        self.assertIn('<p class="lead">Media de 5.</p>', html)
+
+    def test_caption_and_source_go_under_the_chart(self):
+        html = self.page(framed_chart(caption="Barras desde 0.", source="runs/sweep.csv"))
+        block = self.only_block(html, "chart")
+        self.assertLess(block.index('class="chart"'), block.index("Barras desde 0."))
+        self.assertLess(block.index("runs/sweep.csv"), block.index("Ver los datos"))
+        self.assertIn(f'{SPANISH["source"]}: <code>runs/sweep.csv</code>', block)
+
+    def test_table_source(self):
+        table = {"type": "table", "columns": [{"key": "a", "label": "A"}], "rows": [{"a": 1}], "source": "out.csv"}
+        self.assertIn("<code>out.csv</code>", self.only_block(self.page(table), "table"))
+
+    def test_frame_texts_are_escaped(self):
+        html = self.page(framed_chart(tags=[MARKUP], caption=MARKUP, source=MARKUP))
+        self.assertNotIn(MARKUP, html)
+        self.assertEqual(html.count(ESCAPED), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

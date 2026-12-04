@@ -74,6 +74,7 @@
       }
     },
     "kpi-delta": {
+      "description": "El primer kpi-delta va en la cabecera, siempre a la vista: ahí no se usan label, title, lead ni detail.",
       "type": "object",
       "required": ["type", "items"],
       "additionalProperties": false,

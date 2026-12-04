@@ -61,10 +61,14 @@ def heading(block, tag):
     return head
 
 
+def sample_warning(block, ctx):
+    if not is_small_sample(block):
+        return ""
+    return f'<p class="warnbar">⚠ {ctx.t("small_sample", **block["sample"])}</p>'
+
+
 def body_of(block, ctx):
-    body = BLOCKS[block["type"]](block, ctx)
-    if is_small_sample(block):
-        body = f'<p class="warnbar">⚠ {ctx.t("small_sample", **block["sample"])}</p>' + body
+    body = sample_warning(block, ctx) + BLOCKS[block["type"]](block, ctx)
     if block.get("detail"):
         body = f'<details class="detail"><summary>{ctx.t("detail")}</summary>{body}</details>'
     return body

@@ -1,0 +1,315 @@
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from reportify import render
+from validate import validate
+
+SPANISH = json.loads((ROOT / "i18n" / "es.json").read_text(encoding="utf-8"))
+ENGLISH = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
+TLDR = {"type": "tldr", "headline": "El F1 sube"}
+MARKUP = '<img src=x onerror="alert(1)">'
+ESCAPED = "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"
+
+
+def note(**fields):
+    return {"type": "note", "text": "Todo en orden.", **fields}
+
+
+def cards(*items):
+    return {"type": "cards", "items": list(items)}
+
+
+def caveats(*items):
+    return {"type": "caveats", "items": list(items)}
+
+
+def table_with_sample(n, what="usuarios"):
+    columns = [{"key": "f1", "label": "F1"}]
+    return {"type": "table", "columns": columns, "rows": [{"f1": 0.8}], "sample": {"n": n, "what": what}}
+
+
+def kpi(before, after, better=None):
+    item = {"label": "F1", "before": before, "after": after}
+    return {"type": "kpi-delta", "items": [{**item, "better": better} if better else item]}
+
+
+def decision(status=None):
+    item = {"decision": "Usar 0,05", "status": status} if status else {"decision": "Usar 0,05"}
+    return {"type": "decisions", "items": [item]}
+
+
+def blocks_of(html, kind):
+    return re.findall(rf'<section class="block" data-block="{kind}">.*?</section>', html, re.DOTALL)
+
+
+def small_sample(n, what, text=SPANISH):
+    return text["small_sample"].format(n=n, what=what)
+
+
+class PageTest(unittest.TestCase):
+    def page(self, *blocks, lang="es", **fields):
+        report = {"lang": lang, **fields, "blocks": [TLDR, *blocks]}
+        self.assertEqual(validate(report, ENGLISH if lang == "en" else SPANISH), [])
+        return render(report)
+
+    def only_block(self, html, kind):
+        found = blocks_of(html, kind)
+        self.assertEqual(len(found), 1, f"{len(found)} bloques {kind}")
+        return found[0]
+
+
+class CardsTest(PageTest):
+    def test_card_shows_title_text_and_chips(self):
+        item = {"title": "Datos", "text": "48 210 clientes", "chips": ["tabular", "desbalanceado"]}
+        block = self.only_block(self.page(cards(item)), "cards")
+        self.assertIn("<h3>Datos</h3>", block)
+        self.assertIn("48 210 clientes", block)
+        self.assertIn("tabular", block)
+        self.assertIn("desbalanceado", block)
+
+    def test_card_with_only_a_title(self):
+        block = self.only_block(self.page(cards({"title": "Semillas"})), "cards")
+        self.assertIn("<h3>Semillas</h3>", block)
+        self.assertNotIn("<p>", block)
+        self.assertNotIn("chip", block)
+
+    def test_every_card_is_shown(self):
+        block = self.only_block(self.page(cards({"title": "Uno"}, {"title": "Dos"}, {"title": "Tres"})), "cards")
+        self.assertEqual(block.count("<h3>"), 3)
+
+
+class NoteTest(PageTest):
+    def test_info_is_the_default_tone(self):
+        block = self.only_block(self.page(note()), "note")
+        self.assertIn("ℹ", block)
+        self.assertNotIn("✓", block)
+        self.assertIn("Todo en orden.", block)
+
+    def test_good_tone(self):
+        block = self.only_block(self.page(note(tone="good")), "note")
+        self.assertIn("✓", block)
+        self.assertNotIn("ℹ", block)
+
+    def test_tones_look_different(self):
+        info = self.only_block(self.page(note(tone="info")), "note")
+        good = self.only_block(self.page(note(tone="good")), "note")
+        self.assertNotEqual(info, good)
+
+    def test_default_label(self):
+        self.assertIn(SPANISH["labels"]["note"], self.only_block(self.page(note()), "note"))
+
+    def test_own_label_replaces_the_default(self):
+        block = self.only_block(self.page(note(label="Estado")), "note")
+        self.assertIn("Estado", block)
+        self.assertNotIn(SPANISH["labels"]["note"], block)
+
+
+class SectionTest(PageTest):
+    def section(self, *blocks, **fields):
+        return {"type": "section", "title": "Método", "blocks": list(blocks), **fields}
+
+    def test_section_title_is_h2_and_subsections_are_h3(self):
+        html = self.page(self.section(note(title="Early stopping"), cards({"title": "Datos"})))
+        block = self.only_block(html, "section")
+        self.assertIn("<h2>Método</h2>", block)
+        self.assertIn("<h3>Early stopping</h3>", block)
+        self.assertIn("<h3>Datos</h3>", block)
+
+    def test_subsections_are_not_top_level_blocks(self):
+        html = self.page(self.section(note(), cards({"title": "Datos"})))
+        self.assertEqual(blocks_of(html, "note"), [])
+        self.assertEqual(blocks_of(html, "cards"), [])
+
+    def test_subsection_lead_is_shown(self):
+        html = self.page(self.section(note(title="Paciencia", lead="50 iteraciones")))
+        self.assertIn("50 iteraciones", self.only_block(html, "section"))
+
+    def test_section_label_and_lead(self):
+        block = self.only_block(self.page(self.section(note(), label="Método", lead="Mismos datos")), "section")
+        self.assertIn("Método", block)
+        self.assertIn("Mismos datos", block)
+
+    def test_default_label(self):
+        block = self.only_block(self.page(self.section(note())), "section")
+        self.assertIn(SPANISH["labels"]["section"], block)
+
+
+class SmallSampleTest(PageTest):
+    def test_small_sample_warns_inside_the_block(self):
+        block = self.only_block(self.page(table_with_sample(12)), "table")
+        self.assertIn(small_sample(12, "usuarios"), block)
+
+    def test_small_sample_creates_a_caveats_block(self):
+        block = self.only_block(self.page(table_with_sample(12)), "caveats")
+        self.assertIn(small_sample(12, "usuarios"), block)
+
+    def test_small_sample_joins_the_existing_caveats(self):
+        html = self.page(table_with_sample(5, "semillas"), caveats("Una sola partición."))
+        block = self.only_block(html, "caveats")
+        self.assertIn("Una sola partición.", block)
+        self.assertIn(small_sample(5, "semillas"), block)
+
+    def test_one_line_per_small_sample(self):
+        html = self.page(table_with_sample(5, "semillas"), table_with_sample(8, "días"))
+        block = self.only_block(html, "caveats")
+        self.assertIn(small_sample(5, "semillas"), block)
+        self.assertIn(small_sample(8, "días"), block)
+
+    def test_small_sample_inside_a_section(self):
+        html = self.page({"type": "section", "blocks": [table_with_sample(3, "clientes")]})
+        self.assertIn(small_sample(3, "clientes"), self.only_block(html, "section"))
+        self.assertIn(small_sample(3, "clientes"), self.only_block(html, "caveats"))
+
+    def test_thirty_is_enough(self):
+        html = self.page(table_with_sample(30))
+        self.assertNotIn(small_sample(30, "usuarios"), html)
+        self.assertEqual(blocks_of(html, "caveats"), [])
+
+    def test_large_sample_leaves_caveats_alone(self):
+        block = self.only_block(self.page(table_with_sample(500), caveats("Una sola partición.")), "caveats")
+        self.assertNotIn(small_sample(500, "usuarios"), block)
+
+    def test_english_warning(self):
+        html = self.page(table_with_sample(5, "seeds"), lang="en")
+        self.assertIn(small_sample(5, "seeds", ENGLISH), self.only_block(html, "table"))
+
+    def test_small_sample_in_the_header_figures(self):
+        figures = {**kpi(1, 2, "higher"), "sample": {"n": 5, "what": "semillas"}}
+        html = self.page(figures)
+        self.assertEqual(html.count(small_sample(5, "semillas")), 2)
+
+    def test_small_sample_joins_caveats_inside_a_section(self):
+        section = {"type": "section", "blocks": [caveats("Una sola partición.")]}
+        html = self.page(section, table_with_sample(3, "clientes"))
+        self.assertEqual(html.count('data-block="caveats"'), 1)
+        self.assertIn(small_sample(3, "clientes"), html)
+
+
+class DetailTest(PageTest):
+    def test_detail_wraps_the_body_in_a_disclosure(self):
+        block = self.only_block(self.page(note(title="Paciencia", detail=True)), "note")
+        self.assertRegex(block, r"<details[^>]*><summary>Ver el detalle</summary>.*Todo en orden\..*</details>")
+
+    def test_title_stays_outside_the_disclosure(self):
+        block = self.only_block(self.page(note(title="Paciencia", detail=True)), "note")
+        self.assertLess(block.index("<h2>Paciencia</h2>"), block.index("<details"))
+
+    def test_without_detail_there_is_no_disclosure(self):
+        self.assertNotIn("<details", self.only_block(self.page(note()), "note"))
+
+    def test_detail_on_a_section_hides_its_subsections(self):
+        html = self.page({"type": "section", "detail": True, "blocks": [note(title="Paciencia")]})
+        hidden = r"<details[^>]*><summary>Ver el detalle</summary>.*<h3>Paciencia</h3>"
+        self.assertRegex(self.only_block(html, "section"), hidden)
+
+    def test_english_summary(self):
+        block = self.only_block(self.page(note(detail=True), lang="en"), "note")
+        self.assertIn(f"<summary>{ENGLISH['detail']}</summary>", block)
+
+
+class EscapingTest(PageTest):
+    def assertEscaped(self, *blocks, **fields):
+        html = self.page(*blocks, **fields)
+        self.assertNotIn(MARKUP, html)
+        self.assertIn(ESCAPED, html)
+
+    def test_card_title(self):
+        self.assertEscaped(cards({"title": MARKUP}))
+
+    def test_card_text(self):
+        self.assertEscaped(cards({"title": "Datos", "text": MARKUP}))
+
+    def test_card_chip(self):
+        self.assertEscaped(cards({"title": "Datos", "chips": [MARKUP]}))
+
+    def test_note_text(self):
+        self.assertEscaped(note(text=MARKUP))
+
+    def test_block_label_title_and_lead(self):
+        for field in ("label", "title", "lead"):
+            with self.subTest(field=field):
+                self.assertEscaped(note(**{field: MARKUP}))
+
+    def test_section_title_and_subsection_title(self):
+        self.assertEscaped({"type": "section", "title": MARKUP, "blocks": [note()]})
+        self.assertEscaped({"type": "section", "blocks": [note(title=MARKUP)]})
+
+    def test_sample_description(self):
+        self.assertEscaped(table_with_sample(4, MARKUP))
+
+    def test_decision_and_reason(self):
+        self.assertEscaped({"type": "decisions", "items": [{"decision": MARKUP}]})
+        self.assertEscaped({"type": "decisions", "items": [{"decision": "x", "why": MARKUP}]})
+
+    def test_caveats_and_next_steps(self):
+        self.assertEscaped(caveats(MARKUP))
+        self.assertEscaped({"type": "next", "items": [MARKUP]})
+
+    def test_kpi_label_and_note(self):
+        self.assertEscaped({"type": "kpi-delta", "items": [{"label": MARKUP, "before": 1, "after": 2}]})
+        self.assertEscaped({"type": "kpi-delta", "items": [{"label": "F1", "before": 1, "after": 2, "note": MARKUP}]})
+
+    def test_project_name(self):
+        self.assertEscaped(project=MARKUP)
+
+
+class DecisionsTest(PageTest):
+    def test_each_status_has_its_symbol_and_word(self):
+        for status, symbol in (("chosen", "✓"), ("discarded", "✕"), ("pending", "≈")):
+            with self.subTest(status=status):
+                block = self.only_block(self.page(decision(status)), "decisions")
+                self.assertIn(symbol, block)
+                self.assertIn(SPANISH["decisions"][status], block)
+
+    def test_chosen_is_the_default(self):
+        block = self.only_block(self.page(decision()), "decisions")
+        self.assertIn("✓", block)
+        self.assertIn(SPANISH["decisions"]["chosen"], block)
+
+    def test_reason_is_shown(self):
+        html = self.page({"type": "decisions", "items": [{"decision": "x", "why": "Mejor F1"}]})
+        block = self.only_block(html, "decisions")
+        self.assertIn("Mejor F1", block)
+
+    def test_english_words(self):
+        block = self.only_block(self.page(decision("discarded"), lang="en"), "decisions")
+        self.assertIn(ENGLISH["decisions"]["discarded"], block)
+
+
+class KpiVerdictTest(PageTest):
+    def verdicts_in(self, html, text=SPANISH):
+        return [word for word in ("better", "worse", "same") if f"· {text['kpi'][word]}" in html]
+
+    def test_higher_is_better_and_goes_up(self):
+        self.assertEqual(self.verdicts_in(self.page(kpi(0.81, 0.86, "higher"))), ["better"])
+
+    def test_higher_is_better_and_goes_down(self):
+        self.assertEqual(self.verdicts_in(self.page(kpi(0.86, 0.81, "higher"))), ["worse"])
+
+    def test_lower_is_better_and_goes_down(self):
+        self.assertEqual(self.verdicts_in(self.page(kpi(0.41, 0.35, "lower"))), ["better"])
+
+    def test_lower_is_better_and_goes_up(self):
+        self.assertEqual(self.verdicts_in(self.page(kpi(41, 58, "lower"))), ["worse"])
+
+    def test_no_change_is_same(self):
+        for better in ("higher", "lower", None):
+            with self.subTest(better=better):
+                self.assertEqual(self.verdicts_in(self.page(kpi(0.5, 0.5, better))), ["same"])
+
+    def test_without_direction_there_is_no_verdict(self):
+        self.assertEqual(self.verdicts_in(self.page(kpi(0.81, 0.86))), [])
+
+    def test_english_verdict(self):
+        html = self.page(kpi(0.81, 0.86, "higher"), lang="en")
+        self.assertEqual(self.verdicts_in(html, ENGLISH), ["better"])
+
+
+if __name__ == "__main__":
+    unittest.main()

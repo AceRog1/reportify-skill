@@ -1,10 +1,11 @@
 import argparse
+import copy
 import json
 import sys
 from pathlib import Path
 from string import Template
 
-from blocks import Context, esc, is_small_sample, kpi_delta, render_block
+from blocks import Context, esc, is_small_sample, kpi_delta, render_block, sample_warning
 from theme import load_theme, theme_css
 from validate import validate
 
@@ -47,11 +48,12 @@ def with_sample_caveats(blocks, ctx):
     ]
     if not notes:
         return blocks
-    existing = first(blocks, "caveats")
+    blocks = copy.deepcopy(blocks)
+    existing = first(every_block(blocks), "caveats")
     if existing is None:
         return [*blocks, {"type": "caveats", "items": notes}]
-    merged = {**existing, "items": [*existing["items"], *notes]}
-    return [merged if block is existing else block for block in blocks]
+    existing["items"] += notes
+    return blocks
 
 
 def script_json(data):
@@ -120,7 +122,7 @@ def hero(report, tldr, kpis, ctx):
     over = f'<p class="over">{esc(report["project"])}</p>' if report.get("project") else ""
     lines = "".join(f"<li>{esc(line)}</li>" for line in tldr.get("lines", []))
     summary = f'<ul class="tldr">{lines}</ul>' if lines else ""
-    figures = kpi_delta(kpis, ctx) if kpis else ""
+    figures = sample_warning(kpis, ctx) + kpi_delta(kpis, ctx) if kpis else ""
     return f"{over}<h1>{esc(tldr['headline'])}</h1>{summary}{figures}"
 
 

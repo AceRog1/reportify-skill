@@ -3,10 +3,11 @@ import json
 from pathlib import Path
 from string import Template
 
-from blocks import Context, esc, is_small_sample, kpi_delta, render_block, sample_warning
+from blocks import Context, is_small_sample, kpi_delta, render_block, sample_warning
+from meaning import blocks_with_paths
+from parts import esc
 from texts import language, text_for
 from theme import load_theme, theme_css
-from validate import blocks_with_paths
 
 ROOT = Path(__file__).parent.parent
 ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"

@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from html import escape
 
 from fmt import decimals_of, is_number, number, signed, with_unit
+from parts import chips, data_table, esc, pill
 
 SMALL_SAMPLE = 30
 FRAMED = {"chart", "table"}
@@ -29,10 +30,6 @@ class Context:
         if value is None:
             return "—"
         return escape(with_unit(number(value, self.lang, decimals), unit, self.lang))
-
-
-def esc(value):
-    return escape(str(value))
 
 
 def is_numeric_column(values):
@@ -64,12 +61,6 @@ def heading(block, tag):
     return head
 
 
-def chips(texts):
-    if not texts:
-        return ""
-    return '<div class="chips">' + "".join(f'<span class="chip">{esc(text)}</span>' for text in texts) + "</div>"
-
-
 def figure_notes(block, ctx):
     notes = ""
     if block.get("caption"):
@@ -94,19 +85,6 @@ def body_of(block, ctx):
 
 def section(block, ctx):
     return "".join(render_subsection(inner, ctx) for inner in block["blocks"])
-
-
-def data_table(headers, rows, numeric, highlighted=()):
-    def cell(tag, content, i):
-        css = ' class="n"' if numeric[i] else ""
-        return f"<{tag}{css}>{content}</{tag}>"
-
-    head = "".join(cell("th", h, i) for i, h in enumerate(headers))
-    body = ""
-    for r, row in enumerate(rows):
-        css = ' class="highlight"' if r in highlighted else ""
-        body += f"<tr{css}>" + "".join(cell("td", c, i) for i, c in enumerate(row)) + "</tr>"
-    return f'<div class="tablewrap"><table class="data"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
 def kpi_delta(block, ctx):
@@ -213,10 +191,9 @@ def decisions(block, ctx):
 
 def decision(item, ctx):
     status = item.get("status", "chosen")
-    css, symbol = DECISION_STATUS[status]
-    pill = f'<span class="status {css}"><span class="s">{symbol}</span>{ctx.t("decisions." + status)}</span>'
+    mark = pill(*DECISION_STATUS[status], ctx.t("decisions." + status))
     why = f'<p class="why">{esc(item["why"])}</p>' if item.get("why") else ""
-    return f'<li class="{status}"><div class="what"><b>{esc(item["decision"])}</b>{pill}</div>{why}</li>'
+    return f'<li class="{status}"><div class="what"><b>{esc(item["decision"])}</b>{mark}</div>{why}</li>'
 
 
 def cards(block, ctx):

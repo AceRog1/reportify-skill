@@ -29,7 +29,8 @@
     "caveats": "Caveats",
     "next": "Next steps",
     "matrix": "Matrix",
-    "steps": "Steps"
+    "steps": "Steps",
+    "checks": "Checks"
   },
   "decisions": {
     "chosen": "chosen",
@@ -147,5 +148,17 @@
     "doubt": "partly",
     "fail": "failed",
     "na": "pending"
+  },
+  "checks": {
+    "pass": "pass",
+    "doubt": "unclear",
+    "fail": "fail",
+    "na": "not run",
+    "count": {
+      "pass": "{n} passed",
+      "doubt": "{n} unclear",
+      "fail": "{n} failed",
+      "na": "{n} not run"
+    }
   }
 }

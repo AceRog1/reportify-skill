@@ -244,6 +244,21 @@ def step(item, ctx):
     return f"<li{css}>{body}</li>"
 
 
+def checks(block, ctx):
+    states = [item.get("status", "pass") for item in block["items"]]
+    tally = "".join(
+        state_pill(state, ctx.t("checks.count." + state, n=states.count(state))) for state in STATES if state in states
+    )
+    items = "".join(check(item, state, ctx) for item, state in zip(block["items"], states))
+    return f'<div class="tally">{tally}</div><ul class="checks">{items}</ul>'
+
+
+def check(item, state, ctx):
+    evidence = f'<p class="why">{esc(item["evidence"])}</p>' if item.get("evidence") else ""
+    mark = state_pill(state, ctx.t("checks." + state))
+    return f'<li><div class="what">{mark}<b>{esc(item["check"])}</b></div>{evidence}</li>'
+
+
 def decisions(block, ctx):
     items = "".join(decision(item, ctx) for item in block["items"])
     return f'<ol class="decisions">{items}</ol>'
@@ -287,6 +302,7 @@ BLOCKS = {
     "chart": chart,
     "matrix": matrix,
     "steps": steps,
+    "checks": checks,
     "cards": cards,
     "note": note,
     "decisions": decisions,

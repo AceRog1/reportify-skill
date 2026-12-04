@@ -29,7 +29,8 @@
     "caveats": "Advertencias",
     "next": "Siguientes pasos",
     "matrix": "Matriz",
-    "steps": "Pasos"
+    "steps": "Pasos",
+    "checks": "Comprobaciones"
   },
   "decisions": {
     "chosen": "elegida",
@@ -147,5 +148,17 @@
     "doubt": "en parte",
     "fail": "falló",
     "na": "pendiente"
+  },
+  "checks": {
+    "pass": "pasa",
+    "doubt": "en duda",
+    "fail": "falla",
+    "na": "sin probar",
+    "count": {
+      "pass": "{n} en orden",
+      "doubt": "{n} en duda",
+      "fail": "{n} con fallo",
+      "na": "{n} sin probar"
+    }
   }
 }

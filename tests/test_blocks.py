@@ -426,6 +426,40 @@ class StepsTest(PageTest):
         self.assertNotIn(MARKUP, html)
         self.assertEqual(html.count(ESCAPED), 4)
 
+class ChecksTest(PageTest):
+    def block(self, *items, lang="es"):
+        return self.only_block(self.page({"type": "checks", "items": list(items)}, lang=lang), "checks")
+
+    def test_pass_is_the_default_status(self):
+        block = self.block({"check": "Texto idéntico en 845 de 845"})
+        self.assertIn(f'<span class="s">✓</span>{SPANISH["checks"]["pass"]}', block)
+
+    def test_summary_counts_each_status_in_use(self):
+        items = [{"check": "a"}, {"check": "b"}, {"check": "c", "status": "fail"}, {"check": "d", "status": "na"}]
+        tally = self.block(*items).split('<ul class="checks">')[0]
+        self.assertIn(SPANISH["checks"]["count"]["pass"].format(n=2), tally)
+        self.assertIn(SPANISH["checks"]["count"]["fail"].format(n=1), tally)
+        self.assertIn(SPANISH["checks"]["count"]["na"].format(n=1), tally)
+        self.assertNotIn("≈", tally)
+
+    def test_evidence_goes_under_the_check(self):
+        block = self.block({"check": "Nada baja", "evidence": "1068 pares comparados"})
+        self.assertLess(block.index("Nada baja"), block.index("1068 pares comparados"))
+
+    def test_every_check_is_listed(self):
+        block = self.block({"check": "a"}, {"check": "b", "status": "doubt"})
+        self.assertEqual(block.count("<li>"), 2)
+        self.assertIn(f'<span class="s">≈</span>{SPANISH["checks"]["doubt"]}', block)
+
+    def test_english_words(self):
+        block = self.block({"check": "a", "status": "fail"}, lang="en")
+        self.assertIn(ENGLISH["checks"]["count"]["fail"].format(n=1), block)
+
+    def test_texts_are_escaped(self):
+        html = self.page({"type": "checks", "items": [{"check": MARKUP, "evidence": MARKUP}]})
+        self.assertNotIn(MARKUP, html)
+        self.assertEqual(html.count(ESCAPED), 2)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

@@ -17,7 +17,7 @@ EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encodi
 TOP_LEVEL_BLOCKS = "tldr, section, kpi-delta, chart, table, cards, note, decisions, caveats, next"
 INNER_BLOCKS = "kpi-delta, chart, table, cards, note, decisions, caveats, next"
 REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
-CHART_KINDS = "line, bar, scatter, dots, hbar"
+CHART_KINDS = "line, bar, scatter, dots, hbar, before-after"
 
 
 def tldr(**fields):

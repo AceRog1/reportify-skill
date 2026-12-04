@@ -1,5 +1,7 @@
 from html import escape
 
+from fmt import signed, with_unit
+
 STATES = {
     "pass": ("good", "✓"),
     "doubt": ("warn", "≈"),
@@ -15,6 +17,19 @@ def verdict(value, target, better=None, spread=()):
     if not meets(value):
         return "fail"
     return "pass" if all(meets(number) for number in spread) else "doubt"
+
+
+def change_mark(before, after, unit, better, decimals, ctx):
+    change = after - before
+    shown = esc(with_unit(signed(change, ctx.lang, decimals), unit, ctx.lang))
+    if round(change, decimals) == 0:
+        return f'<span class="delta">= {shown} · {ctx.t("kpi.same")}</span>'
+    arrow = "▲" if change > 0 else "▼"
+    if better not in ("higher", "lower"):
+        return f'<span class="delta">{arrow} {shown}</span>'
+    improved = (change > 0) == (better == "higher")
+    word, css = ("better", "ok") if improved else ("worse", "bad")
+    return f'<span class="delta {css}">{arrow} {shown} · {ctx.t("kpi." + word)}</span>'
 
 
 def esc(value):

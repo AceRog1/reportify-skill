@@ -6,6 +6,7 @@ SERIES_FIELDS = {"x", "y", "series"}
 ROW_CHARTS = {
     "dots": {"fields": {"unit", "target", "better"}, "needs": {"value"}, "extras": {"range", "role", "note"}},
     "hbar": {"fields": {"unit", "ref", "max"}, "needs": {"value"}, "extras": {"role", "note"}},
+    "before-after": {"fields": {"unit", "target", "better"}, "needs": {"before", "after"}, "extras": {"group"}},
 }
 
 

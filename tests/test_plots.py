@@ -21,6 +21,11 @@ def hbar(*rows, **fields):
     return {"type": "chart", "chart": "hbar", "rows": list(rows), **fields}
 
 
+def before_after(*rows, **fields):
+    rows = rows or ({"label": "todos", "before": 88.7, "after": 96.0},)
+    return {"type": "chart", "chart": "before-after", "rows": list(rows), **fields}
+
+
 class ScaleTest(unittest.TestCase):
     def test_bounds_are_round_and_cover_the_numbers(self):
         scale = Scale([84, 97.2, 99.2, 90])
@@ -136,7 +141,55 @@ class HbarTest(PageTest):
         self.assertIn(">8<", table)
 
 
+class BeforeAfterTest(PageTest):
+    def chart(self, *rows, **fields):
+        return self.only_block(self.page(before_after(*rows, **fields)), "chart")
+
+    def test_two_points_joined_per_row(self):
+        block = self.chart()
+        self.assertEqual(block.count('class="dot hollow"'), 1)
+        self.assertEqual(block.count('class="dot main"'), 1)
+        self.assertEqual(block.count('class="span"'), 1)
+
+    def test_both_figures_and_the_change_are_written(self):
+        block = self.chart(unit="%", better="higher")
+        self.assertIn("88,7\u00a0% → 96,0\u00a0%", block)
+        self.assertIn("▲ +7,3\u00a0% · " + SPANISH["kpi"]["better"], block)
+
+    def test_a_drop_is_marked_as_worse(self):
+        block = self.chart({"label": "papel", "before": 95, "after": 91}, better="higher")
+        self.assertIn("▼ \u22124 · " + SPANISH["kpi"]["worse"], block)
+
+    def test_the_segment_goes_from_the_lower_to_the_higher_figure(self):
+        block = self.chart({"label": "papel", "before": 100, "after": 80})
+        self.assertIn('class="span" style="--x:0.00%;--w:100.00%"', block)
+
+    def test_group_titles_appear_once(self):
+        rows = [
+            {"label": "todos", "before": 1, "after": 2, "group": "PDF"},
+            {"label": "prueba", "before": 1, "after": 2, "group": "PDF"},
+            {"label": "todos", "before": 1, "after": 2, "group": "Word"},
+        ]
+        block = self.chart(*rows)
+        self.assertEqual(block.count('<div class="pgroup">PDF</div>'), 1)
+        self.assertEqual(block.count('<div class="pgroup">Word</div>'), 1)
+
+    def test_target_and_legend(self):
+        block = self.chart(target=90)
+        self.assertIn('class="line"', block)
+        self.assertIn(SPANISH["plot"]["before"], block)
+        self.assertIn(SPANISH["plot"]["after"], block)
+
+
 class RowChartProblemsTest(ProblemAssertions):
+    def test_before_after_passes(self):
+        chart = before_after({"label": "todos", "before": 88.7, "after": 96, "group": "PDF"}, target=90, unit="%", better="higher")
+        self.assertEqual(validate(report_with(chart), SPANISH), [])
+
+    def test_before_after_needs_both_figures(self):
+        chart = before_after({"label": "todos", "before": 88.7})
+        self.assertExactProblem(report_with(chart), says("blocks[1].rows[0]", "required", key="after"))
+
     def test_hbar_passes(self):
         chart = hbar({"label": "A", "value": 19, "role": "main"}, ref={"value": 12, "label": "mitad"}, max=24)
         self.assertEqual(validate(report_with(chart), SPANISH), [])

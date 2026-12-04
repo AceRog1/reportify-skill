@@ -129,6 +129,10 @@
     "low": "Mínimo",
     "high": "Máximo",
     "verdict": "Veredicto",
-    "note": "Nota"
+    "note": "Nota",
+    "before": "antes",
+    "after": "después",
+    "change": "Cambio",
+    "group": "Grupo"
   }
 }

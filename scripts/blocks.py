@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 from html import escape
 
-from fmt import decimals_of, is_number, number, signed, with_unit
-from parts import chips, data_table, esc, pill, verdict
+from fmt import decimals_of, is_number, number, with_unit
+from parts import change_mark, chips, data_table, esc, pill, verdict
 from plots import PLOTS
 
 SMALL_SAMPLE = 30
@@ -103,7 +103,8 @@ def kpi_card(item, ctx):
     lines = ""
     if "before" in item:
         before = f'<span class="before">{ctx.t("kpi.before")} {ctx.num(item["before"], decimals, unit)}</span>'
-        lines += f'<div class="s">{before} {kpi_change(item, decimals, ctx)}</div>'
+        change = change_mark(item["before"], value, unit, item.get("better"), decimals, ctx)
+        lines += f'<div class="s">{before} {change}</div>'
     if "target" in item:
         lines += f'<div class="s">{kpi_target(item, value, ctx)}</div>'
     if item.get("note"):
@@ -121,20 +122,6 @@ def kpi_target(item, value, ctx):
     if verdict(value, item["target"], item.get("better")) == "pass":
         return f'<span class="ok">✓ {ctx.t("kpi.meets", target=target)}</span>'
     return f'<span class="bad">✕ {ctx.t("kpi.misses", target=target)}</span>'
-
-
-def kpi_change(item, decimals, ctx):
-    change = item["after"] - item["before"]
-    shown = esc(with_unit(signed(change, ctx.lang, decimals), item.get("unit", ""), ctx.lang))
-    if round(change, decimals) == 0:
-        return f'<span class="delta">= {shown} · {ctx.t("kpi.same")}</span>'
-    arrow = "▲" if change > 0 else "▼"
-    better = item.get("better")
-    if better not in ("higher", "lower"):
-        return f'<span class="delta">{arrow} {shown}</span>'
-    improved = (change > 0) == (better == "higher")
-    verdict, css = ("better", "ok") if improved else ("worse", "bad")
-    return f'<span class="delta {css}">{arrow} {shown} · {ctx.t("kpi." + verdict)}</span>'
 
 
 def table(block, ctx):

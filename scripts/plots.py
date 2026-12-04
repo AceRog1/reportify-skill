@@ -1,9 +1,9 @@
 import math
 
 from fmt import decimals_of
-from parts import data_table, esc, verdict
+from parts import change_mark, data_table, esc, verdict
 
-STEPS = (1, 2, 2.5, 5, 10)
+STEPS = (1, 2, 5, 10)
 MARKS = {"pass": ("ok", "✓"), "doubt": ("unsure", "≈"), "fail": ("bad", "✕")}
 ROLES = ("main", "backup")
 
@@ -190,4 +190,40 @@ def hbar(block, ctx):
     return legend(role_keys(rows, ctx)) + frame(kind_of("bars", rows), body, scale, ctx, noted, line, label), data
 
 
-PLOTS = {"dots": dots, "hbar": hbar}
+def before_after(block, ctx):
+    rows, target = block["rows"], block.get("target")
+    numbers = [number for item in rows for number in (item["before"], item["after"])]
+    shown = formatter(block, numbers, ctx)
+    scale = Scale(with_target(numbers, block))
+    decimals = block.get("decimals", decimals_of(*numbers))
+
+    def change(item):
+        return change_mark(item["before"], item["after"], block.get("unit", ""), block.get("better"), decimals, ctx)
+
+    def marks(item):
+        return track(
+            f'<i class="span" style="{scale.between(*sorted((item["before"], item["after"])))}"></i>'
+            f'<i class="dot hollow" style="{scale.at(item["before"])}"></i>'
+            f'<i class="dot main" style="{scale.at(item["after"])}"></i>',
+            scale,
+            target,
+        )
+
+    body, group = "", None
+    for item in rows:
+        if item.get("group") != group:
+            group = item.get("group")
+            body += f'<div class="pgroup">{esc(group)}</div>' if group else ""
+        body += row(esc(item["label"]), marks(item), f'{shown(item["before"])} → {shown(item["after"])}', change(item))
+    keys = [f'<i class="key hollow"></i>{ctx.t("plot.before")}', f'<i class="key main"></i>{ctx.t("plot.after")}']
+    data = table_of(
+        any("group" in item for item in rows) and (ctx.t("plot.group"), False, [esc(item.get("group", "")) for item in rows]),
+        names(rows),
+        (ctx.t("plot.before"), True, [shown(item["before"]) for item in rows]),
+        (ctx.t("plot.after"), True, [shown(item["after"]) for item in rows]),
+        (ctx.t("plot.change"), False, [change(item) for item in rows]),
+    )
+    return legend(keys) + frame("pairs", body, scale, ctx, True, target, target_label(block, ctx)), data
+
+
+PLOTS = {"dots": dots, "hbar": hbar, "before-after": before_after}

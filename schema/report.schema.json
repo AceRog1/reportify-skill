@@ -304,7 +304,8 @@
             "bar",
             "scatter",
             "dots",
-            "hbar"
+            "hbar",
+            "before-after"
           ]
         },
         "x": {
@@ -385,7 +386,7 @@
           }
         }
       },
-      "description": "line, bar y scatter usan «x», «y» y «series». dots y hbar usan «rows»: una fila por opción, con value."
+      "description": "line, bar y scatter usan «x», «y» y «series». dots y hbar usan «rows» con value; before-after, «rows» con before y after."
     },
     "series": {
       "type": "object",
@@ -440,6 +441,16 @@
           ]
         },
         "note": {
+          "$ref": "#/$defs/text"
+        },
+        "before": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        },
+        "group": {
+          "description": "Subtítulo que agrupa filas seguidas.",
           "$ref": "#/$defs/text"
         }
       }

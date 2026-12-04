@@ -129,6 +129,10 @@
     "low": "Low",
     "high": "High",
     "verdict": "Verdict",
-    "note": "Note"
+    "note": "Note",
+    "before": "before",
+    "after": "after",
+    "change": "Change",
+    "group": "Group"
   }
 }

@@ -1,0 +1,101 @@
+{
+  "name": "reportify",
+  "font": {
+    "body": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, monospace"
+  },
+  "radius": {
+    "section": "12px",
+    "card": "12px",
+    "notice": "10px",
+    "small": "8px",
+    "tag": "4px",
+    "pill": "999px"
+  },
+  "light": {
+    "page": "#f9f9f7",
+    "surface": "#fcfcfb",
+    "wash": "#f0efec",
+    "ink": "#0b0b0b",
+    "ink2": "#52514e",
+    "muted": "#898781",
+    "grid": "#e1e0d9",
+    "axis": "#c3c2b7",
+    "ring": "rgba(11,11,11,.10)",
+    "edge": "#77756e",
+    "group": "rgba(255,255,255,.55)",
+    "s1": "#2a78d6",
+    "s2": "#eb6834",
+    "s3": "#0e7a72",
+    "s4": "#5a3ecf",
+    "s5": "#a8325a",
+    "s6": "#5e2470",
+    "oth": "#b3b1aa",
+    "heat": "#2a78d6",
+    "good": "#0ca30c",
+    "warn": "#fab219",
+    "bad": "#d03b3b",
+    "oktext": "#006300",
+    "warntext": "#8a4b00",
+    "badtext": "#b02a2a",
+    "categories": {
+      "neutral": ["#5f5e59", "#efeeea"],
+      "teal": ["#0e7a72", "#e2f2ef"],
+      "violet": ["#5a3ecf", "#ece8fb"],
+      "amber": ["#a85c06", "#fbefdd"],
+      "green": ["#1d6f1d", "#e4f4e2"],
+      "blue": ["#1f5fae", "#eef4fc"],
+      "orange": ["#b4501f", "#fcf0e9"],
+      "pink": ["#a8325a", "#fbebf0"]
+    },
+    "stages": {
+      "demo": ["#1f5fb0", "#e3eefb", "#9fc0ea"],
+      "measured": ["#1d6f1d", "#e4f4e2", "#a3d39c"],
+      "discarded": ["#52514e", "#f0efec", "#c3c2b7"],
+      "pending": ["#8a4b00", "#fdf0dc", "#ebc48a"]
+    }
+  },
+  "dark": {
+    "page": "#0d0d0d",
+    "surface": "#1a1a19",
+    "wash": "#262624",
+    "ink": "#f0efec",
+    "ink2": "#c3c2b7",
+    "muted": "#898781",
+    "grid": "#2c2c2a",
+    "axis": "#383835",
+    "ring": "rgba(255,255,255,.10)",
+    "edge": "#8f8d86",
+    "group": "rgba(26,26,25,.6)",
+    "s1": "#3987e5",
+    "s2": "#d95926",
+    "s3": "#4fc4b7",
+    "s4": "#ac9aff",
+    "s5": "#f27d98",
+    "s6": "#e2b6ef",
+    "oth": "#5f5e59",
+    "heat": "#5598e7",
+    "good": "#0ca30c",
+    "warn": "#fab219",
+    "bad": "#d03b3b",
+    "oktext": "#0ca30c",
+    "warntext": "#f3be6a",
+    "badtext": "#e66767",
+    "categories": {
+      "neutral": ["#c3c2b7", "#262624"],
+      "teal": ["#4fc4b7", "#11302c"],
+      "violet": ["#ac9aff", "#231c40"],
+      "amber": ["#f0a94b", "#33240f"],
+      "green": ["#7fd67f", "#122a12"],
+      "blue": ["#8cb8f2", "#141d29"],
+      "orange": ["#f0a274", "#2a1b12"],
+      "pink": ["#f27d98", "#2c1820"]
+    },
+    "stages": {
+      "demo": ["#8dbbf2", "#14243a", "#2c4f7c"],
+      "measured": ["#7fd67f", "#122a12", "#2f5e2f"],
+      "discarded": ["#c3c2b7", "#262624", "#4a4a46"],
+      "pending": ["#f3be6a", "#33240c", "#6b4a14"]
+    }
+  }
+}

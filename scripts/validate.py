@@ -100,6 +100,8 @@ class Checker:
 
     def check(self, value, rule, path):
         rule = self.resolve(rule)
+        if "anyOf" in rule:
+            rule = self.resolve(self.variant_for(value, rule["anyOf"]))
         if "oneOf" in rule:
             self.check_block(value, rule["oneOf"], path)
             return
@@ -118,6 +120,9 @@ class Checker:
             self.check_string(value, rule, path)
         elif is_number(value):
             self.check_number(value, rule, path)
+
+    def variant_for(self, value, variants):
+        return next(v for v in variants if (self.resolve(v).get("type") == "object") == isinstance(value, dict))
 
     def check_type(self, value, expected, path):
         expected = expected if isinstance(expected, list) else [expected]

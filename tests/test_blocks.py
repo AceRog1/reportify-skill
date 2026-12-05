@@ -423,6 +423,19 @@ class StepsTest(PageTest):
                 block = self.block({"title": "Paso", "status": state})
                 self.assertIn(f'<span class="s">{symbol}</span>{SPANISH["steps"][state]}', block)
 
+    def test_a_status_can_carry_its_own_word(self):
+        block = self.block({"title": "Paso", "status": {"status": "fail", "text": "descartado"}})
+        self.assertIn('<span class="s">✕</span>descartado', block)
+        self.assertNotIn(SPANISH["steps"]["fail"], block)
+
+    def test_a_status_object_without_a_word_keeps_the_default(self):
+        block = self.block({"title": "Paso", "status": {"status": "doubt"}})
+        self.assertIn(f'<span class="s">≈</span>{SPANISH["steps"]["doubt"]}', block)
+
+    def test_the_word_of_a_status_is_escaped(self):
+        block = self.block({"title": "Paso", "status": {"status": "fail", "text": MARKUP}})
+        self.assertNotIn(MARKUP, block)
+
     def test_current_step_is_marked(self):
         block = self.block({"title": "Uno"}, {"title": "Dos", "current": True})
         self.assertEqual(block.count('<li class="current">'), 1)

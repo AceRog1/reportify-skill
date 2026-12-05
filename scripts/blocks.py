@@ -215,7 +215,9 @@ def step(item, ctx):
     if item.get("result"):
         body += f'<dl><dt>{ctx.t("steps.result")}</dt><dd>{esc(item["result"])}</dd></dl>'
     if "status" in item:
-        body += state_pill(item["status"], ctx.t("steps." + item["status"]))
+        status = item["status"] if isinstance(item["status"], dict) else {"status": item["status"]}
+        text = esc(status["text"]) if status.get("text") else ctx.t("steps." + status["status"])
+        body += state_pill(status["status"], text)
     css = ' class="current"' if item.get("current") else ""
     return f"<li{css}>{body}</li>"
 

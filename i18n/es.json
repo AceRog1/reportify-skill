@@ -18,7 +18,8 @@
     "meets": "cumple la meta de {target}",
     "misses": "no cumple la meta de {target}",
     "unsure": "pasa la meta de {target}, pero su margen no",
-    "range": "margen {low}–{high}"
+    "range": "margen {low}–{high}",
+    "points": "puntos"
   },
   "labels": {
     "section": "Sección",

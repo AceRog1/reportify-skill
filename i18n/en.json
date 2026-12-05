@@ -18,7 +18,8 @@
     "meets": "meets the {target} target",
     "misses": "misses the {target} target",
     "unsure": "passes the {target} target, but its margin does not",
-    "range": "margin {low}–{high}"
+    "range": "margin {low}–{high}",
+    "points": "points"
   },
   "labels": {
     "section": "Section",

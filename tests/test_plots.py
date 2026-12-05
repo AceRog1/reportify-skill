@@ -159,7 +159,7 @@ class BeforeAfterTest(PageTest):
     def test_both_figures_and_the_change_are_written(self):
         block = self.chart(unit="%", better="higher")
         self.assertIn("88,7\u00a0% → 96,0\u00a0%", block)
-        self.assertIn("▲ +7,3\u00a0% · " + SPANISH["kpi"]["better"], block)
+        self.assertIn("▲ +7,3\u00a0puntos · " + SPANISH["kpi"]["better"], block)
 
     def test_a_drop_is_marked_as_worse(self):
         block = self.chart({"label": "papel", "before": 95, "after": 91}, better="higher")

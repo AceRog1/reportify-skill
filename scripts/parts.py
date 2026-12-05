@@ -22,7 +22,8 @@ def verdict(value, target, better=None, spread=()):
 
 def change_mark(before, after, unit, better, decimals, ctx):
     change = after - before
-    shown = esc(with_unit(signed(change, ctx.lang, decimals), unit, ctx.lang))
+    gap_unit = ctx.t("kpi.points") if unit == "%" else unit
+    shown = esc(with_unit(signed(change, ctx.lang, decimals), gap_unit, ctx.lang))
     if round(change, decimals) == 0:
         return f'<span class="delta">= {shown} · {ctx.t("kpi.same")}</span>'
     arrow = "▲" if change > 0 else "▼"

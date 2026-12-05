@@ -198,3 +198,7 @@ reportify-skill/
 ```
 
 Solo usa la librería estándar de Python. El informe necesita un navegador de 2024 en adelante.
+
+## Licencia
+
+[Apache 2.0](LICENSE). © 2026 AceRog1.

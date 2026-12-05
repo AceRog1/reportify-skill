@@ -133,8 +133,11 @@ class ExamplesTest(unittest.TestCase):
         blocks = [block for _, block in blocks_with_paths(report["blocks"])]
         kinds = {block["type"] for block in blocks}
         charts = {block["chart"] for block in blocks if block["type"] == "chart"}
+        custom = {form for block in blocks if block["type"] == "custom" for form in ("option", "html") if form in block}
         self.assertLessEqual({"matrix", "steps", "checks", "code", "views"}, kinds)
         self.assertLessEqual({"dots", "hbar", "before-after", "heatmap"}, charts)
+        self.assertEqual(custom, {"option", "html"})
+        self.assertEqual(len(report["gaps"]), 2)
 
 
 if __name__ == "__main__":

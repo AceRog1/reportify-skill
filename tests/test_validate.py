@@ -14,10 +14,10 @@ CLI = ROOT / "scripts" / "reportify.py"
 SPANISH = json.loads((ROOT / "i18n" / "es.json").read_text(encoding="utf-8"))
 ENGLISH = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
-NEW_BLOCKS = "matrix, steps, checks, code, views"
+NEW_BLOCKS = "matrix, steps, checks, code, views, custom"
 TOP_LEVEL_BLOCKS = f"tldr, section, kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 INNER_BLOCKS = f"kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
-REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
+REPORT_KEYS = "$schema, project, slug, date, lang, kind, gaps, blocks"
 CHART_KINDS = "line, bar, scatter, dots, hbar, before-after, heatmap"
 
 
@@ -394,7 +394,7 @@ class ViewsProblemsTest(ProblemAssertions):
 
     def test_views_only_hold_charts_tables_and_matrices(self):
         block = self.views({"type": "note", "text": "x"}, table(["a"], [{"a": 1}]))
-        expected = says("blocks[1].views[0].block.type", "not_here", value="note", options="chart, table, matrix")
+        expected = says("blocks[1].views[0].block.type", "not_here", value="note", options="chart, table, matrix, custom")
         self.assertExactProblem(report_with(block), expected)
 
     def test_meaning_checks_go_inside_views(self):

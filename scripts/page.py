@@ -84,6 +84,7 @@ def render(report, theme_name="reportify", nav=None):
         data=script_json({
             "lang": lang,
             "chartFailed": ctx.text["chart_failed"],
+            "customFailed": ctx.text["custom_failed"],
             "charts": ctx.charts,
         }),
         echarts_url=ECHARTS_URL,

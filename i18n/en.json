@@ -35,7 +35,8 @@
     "steps": "Steps",
     "checks": "Checks",
     "code": "Code",
-    "views": "Views"
+    "views": "Views",
+    "custom": "Figure"
   },
   "decisions": {
     "chosen": "chosen",
@@ -47,6 +48,7 @@
   "source": "Source",
   "small_sample": "Only {n} {what}: indicative only.",
   "chart_failed": "The chart library could not be loaded. The figures are under “Show the data”.",
+  "custom_failed": "The chart library could not be loaded.",
   "footer": "Made with reportify",
   "cli": {
     "bad_json": "{path} is not valid JSON (line {line}, column {column}): {reason}.",
@@ -118,7 +120,25 @@
     "bar_negative": "bars start at 0: negative values are not allowed.",
     "max_too_low": "“max” is {max} and there is a value of {top}. Raise “max” or remove it.",
     "row_length": "has {count} and there are {expected} columns. Give one per column.",
-    "bins_order": "“bins” goes from low to high, without repeats."
+    "bins_order": "“bins” goes from low to high, without repeats.",
+    "custom_form": "a custom piece takes “option” (an ECharts chart) or “html”, one of the two and not both.",
+    "custom_height": "“height” is only used with “option”. Remove it.",
+    "too_short": "is too short to be useful later. Write a sentence of at least {n} words: this decides which pieces get added.",
+    "fixed_color": "“{value}” is a fixed color and does not change in dark mode. Use a theme color: var(--ink), var(--ink2), var(--s1) to var(--s6), var(--good), var(--warn), var(--bad).",
+    "html_tag": "<{tag}> is not allowed in a custom piece. Valid tags: {options}.",
+    "html_in_svg": "<{tag}> cannot go inside <svg>. Move it out of the <svg>; to write inside the drawing use <text>.",
+    "svg_outside": "<{tag}> only goes inside <svg>. Put it in an <svg>.",
+    "html_comment": "comments, <!DOCTYPE>, CDATA and <?…?> are not allowed in a custom piece. Remove them.",
+    "html_attribute": "“{name}” is not allowed on <{tag}>. Remove it; looks go in “style” or in SVG drawing attributes.",
+    "html_src": "“src” only goes on <img> and only with an embedded image: data:image/png;base64,… (png, jpeg, gif or webp). Embed the image or remove it.",
+    "html_id": "the id “{value}” may clash with the report's own. Start it with “{prefix}”: “{prefix}{value}”.",
+    "html_css": "“{name}” contains “{found}”, which can pull something from outside the report. Remove it; your own gradient or clip is used with url(#fig-…) in an SVG attribute.",
+    "html_unclosed": "<{tag}> is never closed and would break the rest of the report. Add </{tag}>.",
+    "html_stray": "</{tag}> closes a tag that is not open. Remove it or open <{tag}> first.",
+    "html_handler": "“{name}” runs code and a custom piece is static. Remove the attribute.",
+    "option_outside": "contains “{found}”, which points outside the report, and the report must open offline. Remove the address or embed the image as image://data:image/png;base64,…; if it is only text, write it without “:” or “//”.",
+    "option_markup": "contains HTML (“{found}”) and texts in “option” go without tags. Remove them; for a line break use <br>.",
+    "option_key": "“{key}” is not allowed in a custom piece: it opens addresses or adds unchecked styles. Remove it."
   },
   "states": {
     "pass": "pass",

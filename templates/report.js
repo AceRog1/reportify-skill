@@ -43,17 +43,32 @@ function numberFormat(decimals) {
   return value => format.format(value).replace("-", MINUS);
 }
 
-function axis(name, text, gap) {
+function textLook() {
+  return { color: token("ink2"), fontFamily: token("font-body"), fontSize: 12 };
+}
+
+function axisLook(text) {
+  const line = { lineStyle: { color: token("axis") } };
   return {
-    name,
-    nameLocation: "middle",
-    nameGap: gap,
     nameTextStyle: text,
-    axisLine: { lineStyle: { color: token("axis") } },
-    axisTick: { lineStyle: { color: token("axis") } },
+    axisLine: line,
+    axisTick: line,
     axisLabel: text,
     splitLine: { lineStyle: { color: token("grid") } },
   };
+}
+
+function tooltipLook(text) {
+  return {
+    backgroundColor: token("ink"),
+    borderWidth: 0,
+    borderRadius: parseFloat(token("r-small")),
+    textStyle: { color: token("surface"), fontFamily: text.fontFamily, fontSize: 12.5 },
+  };
+}
+
+function axis(name, text, gap) {
+  return { name, nameLocation: "middle", nameGap: gap, ...axisLook(text) };
 }
 
 function xAxis(spec, text, format) {
@@ -70,12 +85,7 @@ function yAxis(spec, text, format) {
 }
 
 function tooltip(spec, text, format) {
-  const base = {
-    backgroundColor: token("ink"),
-    borderWidth: 0,
-    borderRadius: parseFloat(token("r-small")),
-    textStyle: { color: token("surface"), fontFamily: text.fontFamily, fontSize: 12.5 },
-  };
+  const base = tooltipLook(text);
   if (spec.kind !== "scatter") return { ...base, trigger: "axis", valueFormatter: format };
   const [x, y] = [escapeHtml(spec.x.label), escapeHtml(spec.y.label)];
   const describe = point => `${point.marker}${escapeHtml(point.seriesName)}<br>`
@@ -95,7 +105,7 @@ function series(kind, item, index) {
 }
 
 function chartOption(spec) {
-  const text = { color: token("ink2"), fontFamily: token("font-body"), fontSize: 12 };
+  const text = textLook();
   const format = numberFormat(spec.decimals);
   return {
     animationDuration: 300,
@@ -109,8 +119,50 @@ function chartOption(spec) {
   };
 }
 
+function chartTheme() {
+  const text = textLook();
+  const axis = axisLook(text);
+  const labelled = { label: { color: token("ink") } };
+  return {
+    color: [0, 1, 2, 3, 4, 5].map(seriesColor),
+    backgroundColor: "transparent",
+    textStyle: text,
+    title: { textStyle: { color: token("ink") }, subtextStyle: text },
+    legend: { textStyle: text },
+    tooltip: tooltipLook(text),
+    categoryAxis: axis,
+    valueAxis: axis,
+    timeAxis: axis,
+    logAxis: axis,
+    radar: { axisName: text, axisLine: axis.axisLine, splitLine: axis.splitLine, splitArea: { show: false } },
+    sankey: labelled,
+    pie: labelled,
+    funnel: labelled,
+    graph: labelled,
+    tree: labelled,
+  };
+}
+
+function withTokens(value) {
+  if (typeof value === "string") return value.replace(/var\(--([\w-]+)\)/g, (match, name) => token(name));
+  if (Array.isArray(value)) return value.map(withTokens);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withTokens(item)]));
+  }
+  return value;
+}
+
+function paint({ chart, spec }) {
+  if (!spec.option) {
+    chart.setOption(chartOption(spec), true);
+    return;
+  }
+  chart.setTheme(chartTheme());
+  chart.setOption(withTokens(spec.option), true);
+}
+
 function paintCharts() {
-  charts.forEach(({ chart, spec }) => chart.setOption(chartOption(spec), true));
+  charts.forEach(paint);
 }
 
 function resizeCharts() {
@@ -122,12 +174,13 @@ function initCharts() {
     data.charts.forEach(spec => {
       const box = document.getElementById(spec.id);
       box.classList.add("failed");
-      box.textContent = data.chartFailed;
+      box.textContent = spec.option ? data.customFailed : data.chartFailed;
     });
     return;
   }
   data.charts.forEach(spec => {
-    const chart = echarts.init(document.getElementById(spec.id), null, { renderer: "svg" });
+    const theme = spec.option ? chartTheme() : null;
+    const chart = echarts.init(document.getElementById(spec.id), theme, { renderer: "svg" });
     charts.push({ chart, spec });
   });
   paintCharts();

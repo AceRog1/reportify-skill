@@ -35,7 +35,8 @@
     "steps": "Pasos",
     "checks": "Comprobaciones",
     "code": "Código",
-    "views": "Vistas"
+    "views": "Vistas",
+    "custom": "Figura"
   },
   "decisions": {
     "chosen": "elegida",
@@ -47,6 +48,7 @@
   "source": "Fuente",
   "small_sample": "Solo {n} {what}: orientativo.",
   "chart_failed": "No se pudo cargar la librería de gráficos. Las cifras están en «Ver los datos».",
+  "custom_failed": "No se pudo cargar la librería de gráficos.",
   "footer": "Generado con reportify",
   "cli": {
     "bad_json": "{path} no es JSON válido (línea {line}, columna {column}): {reason}.",
@@ -118,7 +120,25 @@
     "bar_negative": "las barras parten de 0: no admiten valores negativos.",
     "max_too_low": "«max» vale {max} y hay un valor de {top}. Sube «max» o quítalo.",
     "row_length": "tiene {count} y hay {expected} columnas. Pon uno por columna.",
-    "bins_order": "«bins» va de menor a mayor, sin repetir."
+    "bins_order": "«bins» va de menor a mayor, sin repetir.",
+    "custom_form": "una pieza libre lleva «option» (un gráfico de ECharts) o «html», uno de los dos y no ambos.",
+    "custom_height": "«height» solo se usa con «option». Quítalo.",
+    "too_short": "es muy corto para servir después. Escribe una frase de al menos {n} palabras: con esto se decide qué piezas añadir.",
+    "fixed_color": "«{value}» es un color fijo y no cambia en modo oscuro. Usa un color del tema: var(--ink), var(--ink2), var(--s1) a var(--s6), var(--good), var(--warn), var(--bad).",
+    "html_tag": "<{tag}> no se admite en una pieza libre. Etiquetas válidas: {options}.",
+    "html_in_svg": "<{tag}> no puede ir dentro de <svg>. Sácalo del <svg>; para escribir dentro del dibujo usa <text>.",
+    "svg_outside": "<{tag}> solo va dentro de <svg>. Mételo en un <svg>.",
+    "html_comment": "los comentarios, <!DOCTYPE>, CDATA y <?…?> no se admiten en una pieza libre. Quítalos.",
+    "html_attribute": "«{name}» no se admite en <{tag}>. Quítalo; el aspecto va en «style» o en los atributos de dibujo de SVG.",
+    "html_src": "«src» solo va en <img> y solo con una imagen incrustada: data:image/png;base64,… (png, jpeg, gif o webp). Incrusta la imagen o quítala.",
+    "html_id": "el id «{value}» puede chocar con los del informe. Empiézalo por «{prefix}»: «{prefix}{value}».",
+    "html_css": "«{name}» lleva «{found}», que puede traer algo de fuera del informe. Quítalo; un degradado o un recorte propios se usan con url(#fig-…) en un atributo de SVG.",
+    "html_unclosed": "<{tag}> queda sin cerrar y descolocaría el resto del informe. Añade </{tag}>.",
+    "html_stray": "</{tag}> cierra una etiqueta que no está abierta. Quítalo o abre antes <{tag}>.",
+    "html_handler": "«{name}» ejecuta código y una pieza libre es estática. Quita el atributo.",
+    "option_outside": "lleva «{found}», que apunta fuera del informe, y este debe abrirse sin red. Quita la dirección o incrusta la imagen como image://data:image/png;base64,…; si es solo un texto, escríbelo sin «:» ni «//».",
+    "option_markup": "lleva HTML («{found}») y en «option» los textos van sin etiquetas. Quítalas; para un salto de línea usa <br>.",
+    "option_key": "«{key}» no se admite en una pieza libre: abre direcciones o mete estilos sin revisar. Quítalo."
   },
   "states": {
     "pass": "cumple",

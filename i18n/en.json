@@ -35,7 +35,8 @@
     "steps": "Steps",
     "checks": "Checks",
     "code": "Code",
-    "views": "Views"
+    "views": "Views",
+    "custom": "Figure"
   },
   "decisions": {
     "chosen": "chosen",
@@ -47,6 +48,7 @@
   "source": "Source",
   "small_sample": "Only {n} {what}: indicative only.",
   "chart_failed": "The chart library could not be loaded. The figures are under “Show the data”.",
+  "custom_failed": "The chart library could not be loaded.",
   "footer": "Made with reportify",
   "cli": {
     "bad_json": "{path} is not valid JSON (line {line}, column {column}): {reason}.",
@@ -118,7 +120,16 @@
     "bar_negative": "bars start at 0: negative values are not allowed.",
     "max_too_low": "“max” is {max} and there is a value of {top}. Raise “max” or remove it.",
     "row_length": "has {count} and there are {expected} columns. Give one per column.",
-    "bins_order": "“bins” goes from low to high, without repeats."
+    "bins_order": "“bins” goes from low to high, without repeats.",
+    "custom_form": "a custom piece takes “option” (an ECharts chart) or “html”, one of the two and not both.",
+    "custom_height": "“height” is only used with “option”. Remove it.",
+    "too_short": "is too short to be useful later. Write a sentence of at least {n} words: this decides which pieces get added.",
+    "fixed_color": "“{value}” is a fixed color and does not change in dark mode. Use a theme color: var(--ink), var(--ink2), var(--s1) to var(--s6), var(--good), var(--warn), var(--bad).",
+    "html_tag": "<{tag}> is not allowed: the HTML of a custom piece is static and lives entirely in the report. Remove the tag; styling goes in the “style” attribute.",
+    "html_unclosed": "<{tag}> is never closed and would break the rest of the report. Add </{tag}>.",
+    "html_stray": "</{tag}> closes a tag that is not open. Remove it or open <{tag}> first.",
+    "html_handler": "“{name}” runs code and a custom piece is static. Remove the attribute.",
+    "html_external": "“{name}” points outside the report, which must open offline. Embed the image as data: or remove the address."
   },
   "states": {
     "pass": "pass",

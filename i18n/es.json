@@ -35,7 +35,8 @@
     "steps": "Pasos",
     "checks": "Comprobaciones",
     "code": "Código",
-    "views": "Vistas"
+    "views": "Vistas",
+    "custom": "Figura"
   },
   "decisions": {
     "chosen": "elegida",
@@ -47,6 +48,7 @@
   "source": "Fuente",
   "small_sample": "Solo {n} {what}: orientativo.",
   "chart_failed": "No se pudo cargar la librería de gráficos. Las cifras están en «Ver los datos».",
+  "custom_failed": "No se pudo cargar la librería de gráficos.",
   "footer": "Generado con reportify",
   "cli": {
     "bad_json": "{path} no es JSON válido (línea {line}, columna {column}): {reason}.",
@@ -118,7 +120,16 @@
     "bar_negative": "las barras parten de 0: no admiten valores negativos.",
     "max_too_low": "«max» vale {max} y hay un valor de {top}. Sube «max» o quítalo.",
     "row_length": "tiene {count} y hay {expected} columnas. Pon uno por columna.",
-    "bins_order": "«bins» va de menor a mayor, sin repetir."
+    "bins_order": "«bins» va de menor a mayor, sin repetir.",
+    "custom_form": "una pieza libre lleva «option» (un gráfico de ECharts) o «html», uno de los dos y no ambos.",
+    "custom_height": "«height» solo se usa con «option». Quítalo.",
+    "too_short": "es muy corto para servir después. Escribe una frase de al menos {n} palabras: con esto se decide qué piezas añadir.",
+    "fixed_color": "«{value}» es un color fijo y no cambia en modo oscuro. Usa un color del tema: var(--ink), var(--ink2), var(--s1) a var(--s6), var(--good), var(--warn), var(--bad).",
+    "html_tag": "<{tag}> no se admite: el HTML de una pieza libre es estático y va completo en el informe. Quita la etiqueta; el estilo va en el atributo «style».",
+    "html_unclosed": "<{tag}> queda sin cerrar y descolocaría el resto del informe. Añade </{tag}>.",
+    "html_stray": "</{tag}> cierra una etiqueta que no está abierta. Quítalo o abre antes <{tag}>.",
+    "html_handler": "«{name}» ejecuta código y una pieza libre es estática. Quita el atributo.",
+    "html_external": "«{name}» apunta fuera del informe, que debe abrirse sin red. Incrusta la imagen como data: o quita la dirección."
   },
   "states": {
     "pass": "cumple",

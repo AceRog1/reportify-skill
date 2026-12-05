@@ -77,6 +77,9 @@
           "$ref": "#/$defs/views"
         },
         {
+          "$ref": "#/$defs/custom"
+        },
+        {
           "$ref": "#/$defs/cards"
         },
         {
@@ -118,6 +121,9 @@
         },
         {
           "$ref": "#/$defs/views"
+        },
+        {
+          "$ref": "#/$defs/custom"
         },
         {
           "$ref": "#/$defs/cards"
@@ -1178,8 +1184,69 @@
         },
         {
           "$ref": "#/$defs/matrix"
+        },
+        {
+          "$ref": "#/$defs/custom"
         }
       ]
+    },
+    "custom": {
+      "description": "Pieza libre: último recurso cuando ningún bloque del catálogo sirve. Lleva «option» o «html», uno de los dos.",
+      "type": "object",
+      "required": [
+        "type",
+        "wanted",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "custom"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "lead": {
+          "$ref": "#/$defs/text"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "caption": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        },
+        "detail": {
+          "type": "boolean"
+        },
+        "wanted": {
+          "description": "Qué querías mostrar, en una frase. No se dibuja: queda en report.json para decidir qué piezas añadir.",
+          "$ref": "#/$defs/text"
+        },
+        "reason": {
+          "description": "Por qué ningún bloque del catálogo servía, en una frase. No se dibuja.",
+          "$ref": "#/$defs/text"
+        },
+        "option": {
+          "description": "Opciones de ECharts en JSON puro. Hereda paleta, texto y ejes del tema; los colores van como tokens: «var(--s1)», «var(--ink2)».",
+          "type": "object"
+        },
+        "height": {
+          "description": "Alto en píxeles de un «option».",
+          "type": "integer",
+          "minimum": 120,
+          "maximum": 900
+        },
+        "html": {
+          "description": "HTML estático: sin scripts, sin <style>, sin nada de fuera. Los colores van en «style» con las variables del tema.",
+          "$ref": "#/$defs/text"
+        }
+      }
     },
     "tags": {
       "type": "array",

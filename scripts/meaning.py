@@ -1,3 +1,4 @@
+from custom import check_custom
 from fmt import is_number
 
 HERO_ONLY_FIELDS = ("label", "title", "lead", "detail")
@@ -178,4 +179,5 @@ CHECKS = {
     "chart": check_chart,
     "table": check_table,
     "matrix": check_matrix,
+    "custom": check_custom,
 }

@@ -6,7 +6,7 @@ from parts import SMALL_SAMPLE, STATES, change_mark, chips, data_table, esc, fig
 from plots import PLOTS
 from tables import matrix, table
 
-FRAMED = {"chart", "table", "matrix", "views"}
+FRAMED = {"chart", "table", "matrix", "views", "custom"}
 NOTE_SYMBOL = {"info": "ℹ\ufe0e", "good": "✓"}
 KPI_VERDICT = {
     "pass": ("ok", "✓", "meets"),
@@ -170,6 +170,20 @@ def chart_data(block, decimals, ctx):
     return data_table([x_label] + names, rows, [False] + [True] * len(names))
 
 
+def custom(block, ctx):
+    return custom_box(block, ctx) + figure_notes(block, ctx)
+
+
+def custom_box(block, ctx):
+    if "html" in block:
+        return f'<div class="custom">{block["html"]}</div>'
+    chart_id = f"chart-{len(ctx.charts) + 1}"
+    ctx.charts.append({"id": chart_id, "option": block["option"]})
+    label = esc(block.get("title", block["wanted"]))
+    height = f' style="height:{block["height"]}px"' if "height" in block else ""
+    return f'<div class="chart" id="{chart_id}" role="img" aria-label="{label}"{height}></div>'
+
+
 def views(block, ctx):
     name = esc(block.get("by", ""))
     buttons = "".join(
@@ -277,6 +291,7 @@ BLOCKS = {
     "chart": chart,
     "matrix": matrix,
     "views": views,
+    "custom": custom,
     "steps": steps,
     "checks": checks,
     "code": code,

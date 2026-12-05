@@ -311,6 +311,327 @@ class KpiVerdictTest(PageTest):
         self.assertEqual(self.verdicts_in(html, ENGLISH), ["better"])
 
 
+class KpiTargetTest(PageTest):
+    def figure(self, **item):
+        return {"type": "kpi-delta", "items": [{"label": "Contacto completo", "unit": "%", **item}]}
+
+    def test_single_figure_has_no_before(self):
+        html = self.page(self.figure(value=98.9))
+        self.assertIn('<div class="v">98,9\u00a0%</div>', html)
+        self.assertNotIn(SPANISH["kpi"]["before"], html)
+
+    def test_figure_that_meets_its_target(self):
+        html = self.page(self.figure(value=98.9, target=90))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="90\u00a0%"), html)
+
+    def test_figure_that_misses_its_target(self):
+        html = self.page(self.figure(value=84.2, target=90))
+        self.assertIn("✕ " + SPANISH["kpi"]["misses"].format(target="90\u00a0%"), html)
+
+    def test_margin_that_crosses_the_target_is_unsure(self):
+        html = self.page(self.figure(value=95.7, target=95, range=[78, 99.2]))
+        self.assertIn("≈ " + SPANISH["kpi"]["unsure"].format(target="95\u00a0%"), html)
+
+    def test_margin_is_written_out(self):
+        html = self.page(self.figure(value=95.7, range=[79, 99.2]))
+        self.assertIn(SPANISH["kpi"]["range"].format(low="79,0", high="99,2\u00a0%"), html)
+
+    def test_margin_above_the_target_still_meets_it(self):
+        html = self.page(self.figure(value=98.9, target=95, range=[97.8, 99.5]))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="95\u00a0%"), html)
+
+    def test_lower_is_better_target(self):
+        html = self.page(self.figure(value=120, target=200, better="lower", unit="ms"))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="200\u00a0ms"), html)
+
+    def test_change_and_target_together(self):
+        html = self.page(self.figure(before=88.7, after=96, target=90, better="higher"))
+        self.assertIn(SPANISH["kpi"]["before"], html)
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="90\u00a0%"), html)
+
+    def test_english_verdict(self):
+        html = self.page(self.figure(value=98.9, target=90), lang="en")
+        self.assertIn("✓ " + ENGLISH["kpi"]["meets"].format(target="90%"), html)
+
+def matrix(*rows, **fields):
+    columns = [{"label": "R1", "note": "PDF"}, {"label": "R2"}]
+    rows = rows or ({"label": "Lector A", "cells": ["pass", "fail"]},)
+    return {"type": "matrix", "columns": columns, "rows": list(rows), **fields}
+
+
+class MatrixTest(PageTest):
+    def block(self, *rows, lang="es", **fields):
+        return self.only_block(self.page(matrix(*rows, **fields), lang=lang), "matrix")
+
+    def test_each_cell_has_symbol_and_word(self):
+        block = self.block({"label": "Lector A", "cells": ["pass", "doubt"]}, {"label": "Lector B", "cells": ["fail", "na"]})
+        for state, symbol in (("pass", "✓"), ("doubt", "≈"), ("fail", "✕"), ("na", "·")):
+            word = SPANISH["states"][state]
+            self.assertRegex(block, rf'title="R[12]: {word}">{symbol}</span>')
+
+    def test_legend_only_explains_the_states_in_use(self):
+        legend = self.block().split('class="fams"')[0]
+        self.assertIn(SPANISH["states"]["pass"], legend)
+        self.assertIn(SPANISH["states"]["fail"], legend)
+        self.assertNotIn(SPANISH["states"]["doubt"], legend)
+
+    def test_column_notes_go_in_the_legend(self):
+        self.assertIn("<b>R1</b> PDF", self.block())
+
+    def test_groups_get_a_title_with_their_count(self):
+        rows = [
+            {"label": "Lector A", "cells": ["pass", "fail"], "group": "PDF"},
+            {"label": "Lector B", "cells": ["pass", "pass"], "group": "PDF"},
+            {"label": "OCR", "cells": ["na", "doubt"], "group": "Imagen"},
+        ]
+        block = self.block(*rows)
+        self.assertIn('<span class="fam">PDF · 2</span>', block)
+        self.assertIn('<span class="fam">Imagen · 1</span>', block)
+
+    def test_tags_and_highlight(self):
+        block = self.block({"label": "Lector A", "cells": ["pass", "fail"], "tags": ["licencia"], "highlight": True})
+        self.assertIn('<span class="mname strong">Lector A<span class="tag">licencia</span></span>', block)
+
+    def test_english_words(self):
+        self.assertIn(ENGLISH["states"]["fail"], self.block(lang="en"))
+
+    def test_texts_are_escaped(self):
+        row = {"label": MARKUP, "cells": ["pass", "fail"], "tags": [MARKUP], "group": MARKUP}
+        html = self.page(matrix(row))
+        self.assertNotIn(MARKUP, html)
+
+class StepsTest(PageTest):
+    def block(self, *items, lang="es"):
+        return self.only_block(self.page({"type": "steps", "items": list(items)}, lang=lang), "steps")
+
+    def test_step_shows_all_its_parts(self):
+        item = {"kicker": "Ronda 1", "title": "Probar lectores", "fact": "93 casos", "result": "3 candidatos", "status": "pass"}
+        block = self.block(item)
+        for text in ("Ronda 1", "<h3>Probar lectores</h3>", "93 casos", SPANISH["steps"]["result"], "3 candidatos"):
+            self.assertIn(text, block)
+        self.assertIn("✓", block)
+        self.assertIn(SPANISH["steps"]["pass"], block)
+
+    def test_step_with_only_a_title(self):
+        block = self.block({"title": "Probar lectores"})
+        self.assertNotIn("<dl>", block)
+        self.assertNotIn('class="status', block)
+
+    def test_each_status_has_its_symbol_and_word(self):
+        for state, symbol in (("pass", "✓"), ("doubt", "≈"), ("fail", "✕"), ("na", "·")):
+            with self.subTest(state=state):
+                block = self.block({"title": "Paso", "status": state})
+                self.assertIn(f'<span class="s">{symbol}</span>{SPANISH["steps"][state]}', block)
+
+    def test_current_step_is_marked(self):
+        block = self.block({"title": "Uno"}, {"title": "Dos", "current": True})
+        self.assertEqual(block.count('<li class="current">'), 1)
+        self.assertEqual(block.count("<li"), 2)
+
+    def test_english_words(self):
+        block = self.block({"title": "Run", "result": "3 left", "status": "na"}, lang="en")
+        self.assertIn(ENGLISH["steps"]["result"], block)
+        self.assertIn(ENGLISH["steps"]["na"], block)
+
+    def test_texts_are_escaped(self):
+        html = self.page({"type": "steps", "items": [{"kicker": MARKUP, "title": MARKUP, "fact": MARKUP, "result": MARKUP}]})
+        self.assertNotIn(MARKUP, html)
+        self.assertEqual(html.count(ESCAPED), 4)
+
+class ChecksTest(PageTest):
+    def block(self, *items, lang="es"):
+        return self.only_block(self.page({"type": "checks", "items": list(items)}, lang=lang), "checks")
+
+    def test_pass_is_the_default_status(self):
+        block = self.block({"check": "Texto idéntico en 845 de 845"})
+        self.assertIn(f'<span class="s">✓</span>{SPANISH["checks"]["pass"]}', block)
+
+    def test_summary_counts_each_status_in_use(self):
+        items = [{"check": "a"}, {"check": "b"}, {"check": "c", "status": "fail"}, {"check": "d", "status": "na"}]
+        tally = self.block(*items).split('<ul class="checks">')[0]
+        self.assertIn(SPANISH["checks"]["count"]["pass"].format(n=2), tally)
+        self.assertIn(SPANISH["checks"]["count"]["fail"].format(n=1), tally)
+        self.assertIn(SPANISH["checks"]["count"]["na"].format(n=1), tally)
+        self.assertNotIn("≈", tally)
+
+    def test_evidence_goes_under_the_check(self):
+        block = self.block({"check": "Nada baja", "evidence": "1068 pares comparados"})
+        self.assertLess(block.index("Nada baja"), block.index("1068 pares comparados"))
+
+    def test_every_check_is_listed(self):
+        block = self.block({"check": "a"}, {"check": "b", "status": "doubt"})
+        self.assertEqual(block.count("<li>"), 2)
+        self.assertIn(f'<span class="s">≈</span>{SPANISH["checks"]["doubt"]}', block)
+
+    def test_english_words(self):
+        block = self.block({"check": "a", "status": "fail"}, lang="en")
+        self.assertIn(ENGLISH["checks"]["count"]["fail"].format(n=1), block)
+
+    def test_texts_are_escaped(self):
+        html = self.page({"type": "checks", "items": [{"check": MARKUP, "evidence": MARKUP}]})
+        self.assertNotIn(MARKUP, html)
+        self.assertEqual(html.count(ESCAPED), 2)
+
+class CodeTest(PageTest):
+    def block(self, text="print(1)", lang="es", **fields):
+        return self.only_block(self.page({"type": "code", "text": text, **fields}, lang=lang), "code")
+
+    def test_text_is_kept_line_by_line(self):
+        self.assertIn("<pre>def f():\n    return 1</pre>", self.block("def f():\n    return 1"))
+
+    def test_copy_button(self):
+        block = self.block()
+        self.assertIn("data-copy", block)
+        self.assertIn(SPANISH["code"]["copy"], block)
+        self.assertIn(f'data-done="{SPANISH["code"]["copied"]}"', block)
+
+    def test_file_name_replaces_the_kind(self):
+        block = self.block(file="scripts/page.py")
+        self.assertIn("<code>scripts/page.py</code>", block)
+        self.assertNotIn(f'<span>{SPANISH["code"]["code"]}</span>', block)
+
+    def test_kind_names_the_box(self):
+        self.assertIn(f'<span>{SPANISH["code"]["console"]}</span>', self.block(kind="console"))
+
+    def test_diff_marks_added_and_removed_lines(self):
+        diff = "--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-old\n+new\n same"
+        block = self.block(diff, kind="diff")
+        self.assertIn('<span class="del">-old</span>', block)
+        self.assertIn('<span class="add">+new</span>', block)
+        self.assertIn('<span class="hunk">@@ -1 +1 @@</span>', block)
+        self.assertNotIn('<span class="add">+++', block)
+        self.assertNotIn('<span class="del">---', block)
+
+    def test_plus_signs_are_plain_outside_a_diff(self):
+        self.assertNotIn('class="add"', self.block("+1"))
+
+    def test_detail_folds_it(self):
+        self.assertIn("<details", self.block(detail=True))
+
+    def test_code_is_escaped(self):
+        for kind in ("code", "diff"):
+            with self.subTest(kind=kind):
+                block = self.block("+" + MARKUP, kind=kind, file=MARKUP)
+                self.assertNotIn(MARKUP, block)
+                self.assertEqual(block.count(ESCAPED), 2)
+
+class TableToolsTest(PageTest):
+    def table(self, lang="es", **fields):
+        columns = [{"key": "tool", "label": "Herramienta"}, {"key": "hit", "label": "Acierto", "unit": "%"}, {"key": "ok", "label": "Meta"}]
+        rows = [
+            {"tool": "Lector A", "hit": 97.2, "ok": {"status": "pass"}},
+            {"tool": "Lector B", "hit": None, "ok": {"status": "fail", "text": "falta medir"}},
+        ]
+        block = {"type": "table", "columns": columns, "rows": rows, **fields}
+        return self.only_block(self.page(block, lang=lang), "table")
+
+    def test_plain_table_has_no_tools(self):
+        block = self.table()
+        self.assertNotIn("<button", block)
+        self.assertNotIn("data-v=", block)
+        self.assertNotIn('class="tools"', block)
+
+    def test_sortable_headers_are_buttons(self):
+        block = self.table(sortable=True)
+        self.assertIn('<table class="data sort">', block)
+        self.assertIn('<th><button type="button">Herramienta</button></th>', block)
+        self.assertIn('<th class="n"><button type="button">Acierto</button></th>', block)
+
+    def test_cells_carry_their_raw_value_to_sort_by(self):
+        block = self.table(sortable=True)
+        self.assertIn('<td data-v="Lector A">Lector A</td>', block)
+        self.assertIn('<td class="n" data-v="97.2">97,2\u00a0%</td>', block)
+        self.assertIn('<td class="n" data-v="">—</td>', block)
+
+    def test_status_cells_sort_from_pass_to_fail(self):
+        block = self.table(sortable=True)
+        self.assertRegex(block, r'<td data-v="0"><span class="status good">')
+        self.assertRegex(block, r'<td data-v="2"><span class="status bad">')
+
+    def test_status_cell_has_symbol_and_word(self):
+        block = self.table()
+        self.assertIn(f'<span class="s">✓</span>{SPANISH["states"]["pass"]}', block)
+        self.assertIn('<span class="s">✕</span>falta medir', block)
+
+    def test_search_box_counts_the_rows(self):
+        block = self.table(search=True)
+        self.assertIn(f'placeholder="{SPANISH["table"]["search"]}"', block)
+        self.assertIn(SPANISH["table"]["count"].format(n=2, m=2), block)
+        self.assertIn('data-text="{n} de 2 filas"', block)
+
+    def test_english_search(self):
+        self.assertIn(ENGLISH["table"]["count"].format(n=2, m=2), self.table(lang="en", search=True))
+
+    def test_status_text_is_escaped(self):
+        columns = [{"key": "ok", "label": "Meta"}]
+        block = {"type": "table", "sortable": True, "columns": columns, "rows": [{"ok": {"status": "pass", "text": MARKUP}}, {"ok": MARKUP}]}
+        html = self.page(block)
+        self.assertNotIn(MARKUP, html)
+
+class ViewsTest(PageTest):
+    def views(self, **fields):
+        first = {"type": "table", "title": "Solo PDF", "columns": [{"key": "a", "label": "A"}], "rows": [{"a": 1}]}
+        second = {"type": "table", "columns": [{"key": "a", "label": "A"}], "rows": [{"a": 2}], "sample": {"n": 4, "what": "casos"}}
+        views = [{"label": "PDF", "block": first}, {"label": "Imagen", "block": second}]
+        return {"type": "views", "by": "Tipo", "views": views, **fields}
+
+    def test_one_pill_per_view_and_the_first_is_pressed(self):
+        block = self.only_block(self.page(self.views()), "views")
+        self.assertIn('<span class="lab">Tipo</span>', block)
+        self.assertIn('<button type="button" aria-pressed="true">PDF</button>', block)
+        self.assertIn('<button type="button" aria-pressed="false">Imagen</button>', block)
+
+    def test_only_the_first_view_is_visible(self):
+        block = self.only_block(self.page(self.views()), "views")
+        self.assertEqual(block.count('<div class="view">'), 1)
+        self.assertEqual(block.count('<div class="view" hidden>'), 1)
+
+    def test_each_view_renders_its_block_with_its_title(self):
+        block = self.only_block(self.page(self.views()), "views")
+        self.assertIn("<h3>Solo PDF</h3>", block)
+        self.assertEqual(block.count('<table class="data">'), 2)
+
+    def test_views_inside_a_section_get_a_frame(self):
+        html = self.page({"type": "section", "blocks": [self.views()]})
+        self.assertIn('<div class="sub frame" data-block="views">', html)
+
+    def test_small_sample_inside_a_view_reaches_the_caveats(self):
+        html = self.page(self.views())
+        self.assertIn(small_sample(4, "casos"), self.only_block(html, "caveats"))
+
+    def test_labels_are_escaped(self):
+        block = self.views(by=MARKUP)
+        block["views"][0]["label"] = MARKUP
+        self.assertNotIn(MARKUP, self.page(block))
+
+class TocTest(PageTest):
+    def links(self, html):
+        found = re.search(r'<nav class="toc"[^>]*>(.*?)</nav>', html, re.DOTALL)
+        return re.findall(r'<a href="#(s-\d+)">([^<]*)</a>', found.group(1)) if found else []
+
+    def test_short_reports_have_no_index(self):
+        self.assertEqual(self.links(self.page(note(), note(), note())), [])
+
+    def test_index_links_to_every_section_in_order(self):
+        html = self.page(note(label="Método"), note(), caveats("Una sola partición."), {"type": "next", "items": ["Probar"]})
+        expected = [
+            ("s-1", "1 · Método"),
+            ("s-2", "2 · " + SPANISH["labels"]["note"]),
+            ("s-3", "3 · " + SPANISH["labels"]["caveats"]),
+            ("s-4", "4 · " + SPANISH["labels"]["next"]),
+        ]
+        self.assertEqual(self.links(html), expected)
+        for anchor, _ in expected:
+            self.assertEqual(html.count(f'id="{anchor}"'), 1)
+
+    def test_header_figures_are_not_in_the_index(self):
+        html = self.page(kpi(1, 2), note(), note(), note(), note())
+        self.assertEqual(len(self.links(html)), 4)
+
+    def test_labels_are_escaped(self):
+        html = self.page(note(label=MARKUP), note(), note(), note())
+        self.assertNotIn(MARKUP, html)
+
 
 def framed_chart(**fields):
     chart = {"type": "chart", "chart": "bar", "x": {"values": ["a"]}, "series": [{"name": "s", "values": [1]}]}

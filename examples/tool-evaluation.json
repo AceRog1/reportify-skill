@@ -1,0 +1,1039 @@
+{
+  "project": "invoice-reading",
+  "date": "2026-12-04",
+  "lang": "en",
+  "kind": "change",
+  "blocks": [
+    {
+      "type": "tldr",
+      "headline": "Trazo backed by Lumen reads 99.2% of invoices correctly; scanned ones are still not secured",
+      "lines": [
+        "12 tools were tested on 719 invoices of four types.",
+        "Trazo wins on PDF and Lumen on images; with a backup, all four types pass the 95% target.",
+        "There are only 23 scanned invoices: their result is indicative."
+      ]
+    },
+    {
+      "type": "kpi-delta",
+      "items": [
+        {
+          "label": "Invoices read correctly",
+          "value": 99.2,
+          "unit": "%",
+          "target": 95,
+          "range": [
+            98.2,
+            99.6
+          ],
+          "note": "713 of 719, with backup"
+        },
+        {
+          "label": "Scanned read correctly",
+          "value": 95.7,
+          "unit": "%",
+          "target": 95,
+          "range": [
+            79.0,
+            99.2
+          ],
+          "note": "22 of 23"
+        },
+        {
+          "label": "Time per invoice",
+          "before": 2.4,
+          "after": 0.5,
+          "unit": "s",
+          "better": "lower",
+          "note": "against the previous reader"
+        },
+        {
+          "label": "Tools tested",
+          "value": 12,
+          "note": "7 reach the target on some type"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "Method",
+      "title": "The same 719 invoices for all 12 tools",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "Data",
+              "text": "719 invoices with their fields checked by hand.",
+              "chips": [
+                "4 types",
+                "ids and figures only"
+              ]
+            },
+            {
+              "title": "Measure",
+              "text": "An invoice counts as read correctly if the tax id, the date and the total come out.",
+              "chips": [
+                "all or nothing"
+              ]
+            },
+            {
+              "title": "Target",
+              "text": "95% of invoices read correctly, with the whole margin of error above it.",
+              "chips": [
+                "95% margin"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "Half of the invoices were set aside before round 2 and never used to tune a rule: they are the “holdout” in the charts."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "label": "Process",
+      "title": "From 12 tools to a selection, in four rounds",
+      "items": [
+        {
+          "kicker": "Round 1",
+          "title": "Screen",
+          "fact": "60 invoices · 12 tools",
+          "result": "8 read all four types without crashing.",
+          "status": "pass"
+        },
+        {
+          "kicker": "Round 2",
+          "title": "Measure with margins",
+          "fact": "719 invoices · 8 tools",
+          "result": "Trazo and Lumen secure the target on digital PDF.",
+          "status": "pass"
+        },
+        {
+          "kicker": "Round 3",
+          "title": "Add a backup",
+          "fact": "719 invoices · 2 pairs",
+          "result": "The total rises from 98.6% to 99.2%; scanned invoices remain in doubt.",
+          "status": "doubt",
+          "current": true
+        },
+        {
+          "kicker": "Round 4",
+          "title": "Final exam",
+          "fact": "200 invoices nobody has seen",
+          "status": "na"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "What was tested",
+      "title": "7 of 12 tools reach the target on some type of invoice",
+      "lead": "Only 3 secure it with the whole margin, and none on photos or scans.",
+      "blocks": [
+        {
+          "type": "matrix",
+          "title": "Which tool works for each type",
+          "columns": [
+            {
+              "label": "F1",
+              "note": "Digital PDF"
+            },
+            {
+              "label": "F2",
+              "note": "PDF with tables"
+            },
+            {
+              "label": "F3",
+              "note": "Phone photo"
+            },
+            {
+              "label": "F4",
+              "note": "Scanned"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Trazo",
+              "group": "PDF reader",
+              "cells": [
+                "pass",
+                "pass",
+                "na",
+                "na"
+              ],
+              "highlight": true
+            },
+            {
+              "label": "Pliego",
+              "group": "PDF reader",
+              "cells": [
+                "pass",
+                "fail",
+                "na",
+                "na"
+              ],
+              "tags": [
+                "licence"
+              ]
+            },
+            {
+              "label": "Cálamo",
+              "group": "PDF reader",
+              "cells": [
+                "doubt",
+                "fail",
+                "na",
+                "na"
+              ]
+            },
+            {
+              "label": "Tinta",
+              "group": "PDF reader",
+              "cells": [
+                "fail",
+                "fail",
+                "na",
+                "na"
+              ]
+            },
+            {
+              "label": "Folio",
+              "group": "PDF reader",
+              "cells": [
+                "fail",
+                "fail",
+                "na",
+                "na"
+              ]
+            },
+            {
+              "label": "Glifo",
+              "group": "PDF reader",
+              "cells": [
+                "fail",
+                "fail",
+                "na",
+                "na"
+              ]
+            },
+            {
+              "label": "Lumen",
+              "group": "Reader with OCR",
+              "cells": [
+                "pass",
+                "doubt",
+                "doubt",
+                "fail"
+              ],
+              "highlight": true
+            },
+            {
+              "label": "Vitela",
+              "group": "Reader with OCR",
+              "cells": [
+                "doubt",
+                "doubt",
+                "fail",
+                "fail"
+              ]
+            },
+            {
+              "label": "Lacre",
+              "group": "Reader with OCR",
+              "cells": [
+                "fail",
+                "fail",
+                "fail",
+                "fail"
+              ],
+              "tags": [
+                "paid"
+              ]
+            },
+            {
+              "label": "Sello OCR",
+              "group": "OCR",
+              "cells": [
+                "na",
+                "na",
+                "doubt",
+                "fail"
+              ]
+            },
+            {
+              "label": "Ámbar OCR",
+              "group": "OCR",
+              "cells": [
+                "na",
+                "na",
+                "doubt",
+                "fail"
+              ],
+              "tags": [
+                "GPU"
+              ]
+            },
+            {
+              "label": "Papiro OCR",
+              "group": "OCR",
+              "cells": [
+                "na",
+                "na",
+                "fail",
+                "fail"
+              ]
+            }
+          ],
+          "source": "resultados/matriz.csv"
+        }
+      ]
+    },
+    {
+      "type": "views",
+      "label": "Results by type",
+      "title": "Trazo secures the target on both PDF types; on images nobody does",
+      "lead": "Each dot is a tool and the thin line is its margin of error. If the margin crosses the target, the result is not secured.",
+      "by": "Type",
+      "views": [
+        {
+          "label": "Digital PDF",
+          "block": {
+            "type": "chart",
+            "chart": "dots",
+            "title": "Digital PDF: 3 of 7 tools secure the target",
+            "unit": "%",
+            "target": 95,
+            "rows": [
+              {
+                "label": "Trazo",
+                "value": 99.3,
+                "range": [
+                  98.0,
+                  99.8
+                ],
+                "note": "0.3 s",
+                "role": "main"
+              },
+              {
+                "label": "Lumen",
+                "value": 98.8,
+                "range": [
+                  97.2,
+                  99.5
+                ],
+                "note": "1.4 s",
+                "role": "backup"
+              },
+              {
+                "label": "Pliego",
+                "value": 98.1,
+                "range": [
+                  96.2,
+                  99.1
+                ],
+                "note": "0.2 s"
+              },
+              {
+                "label": "Cálamo",
+                "value": 96.4,
+                "range": [
+                  94.1,
+                  97.8
+                ],
+                "note": "0.5 s"
+              },
+              {
+                "label": "Vitela",
+                "value": 95.1,
+                "range": [
+                  92.6,
+                  96.9
+                ],
+                "note": "2.6 s"
+              },
+              {
+                "label": "Tinta",
+                "value": 93.2,
+                "range": [
+                  90.3,
+                  95.3
+                ],
+                "note": "0.1 s"
+              },
+              {
+                "label": "Folio",
+                "value": 88.6,
+                "range": [
+                  85.2,
+                  91.3
+                ],
+                "note": "0.9 s"
+              }
+            ],
+            "tags": [
+              "412 invoices"
+            ],
+            "source": "resultados/f1.csv"
+          }
+        },
+        {
+          "label": "PDF with tables",
+          "block": {
+            "type": "chart",
+            "chart": "dots",
+            "title": "PDF with tables: only Trazo secures the target",
+            "unit": "%",
+            "target": 95,
+            "rows": [
+              {
+                "label": "Trazo",
+                "value": 98.4,
+                "range": [
+                  95.4,
+                  99.5
+                ],
+                "note": "0.4 s",
+                "role": "main"
+              },
+              {
+                "label": "Lumen",
+                "value": 97.3,
+                "range": [
+                  94.0,
+                  98.8
+                ],
+                "note": "1.6 s",
+                "role": "backup"
+              },
+              {
+                "label": "Vitela",
+                "value": 96.8,
+                "range": [
+                  93.2,
+                  98.5
+                ],
+                "note": "2.9 s"
+              },
+              {
+                "label": "Pliego",
+                "value": 94.1,
+                "range": [
+                  89.8,
+                  96.7
+                ],
+                "note": "0.2 s"
+              },
+              {
+                "label": "Cálamo",
+                "value": 91.0,
+                "range": [
+                  86.0,
+                  94.3
+                ],
+                "note": "0.6 s"
+              },
+              {
+                "label": "Tinta",
+                "value": 85.6,
+                "range": [
+                  79.9,
+                  89.9
+                ],
+                "note": "0.1 s"
+              }
+            ],
+            "tags": [
+              "188 invoices"
+            ],
+            "source": "resultados/f2.csv"
+          }
+        },
+        {
+          "label": "Phone photo",
+          "block": {
+            "type": "chart",
+            "chart": "dots",
+            "title": "Phone photo: 3 pass the target, none with the whole margin",
+            "unit": "%",
+            "target": 95,
+            "rows": [
+              {
+                "label": "Lumen",
+                "value": 97.9,
+                "range": [
+                  92.7,
+                  99.4
+                ],
+                "note": "1.8 s",
+                "role": "main"
+              },
+              {
+                "label": "Sello OCR",
+                "value": 96.9,
+                "range": [
+                  91.2,
+                  98.9
+                ],
+                "note": "1.9 s",
+                "role": "backup"
+              },
+              {
+                "label": "Ámbar OCR",
+                "value": 95.8,
+                "range": [
+                  89.8,
+                  98.4
+                ],
+                "note": "4.8 s"
+              },
+              {
+                "label": "Papiro OCR",
+                "value": 90.6,
+                "range": [
+                  83.1,
+                  95.0
+                ],
+                "note": "0.7 s"
+              }
+            ],
+            "tags": [
+              "96 invoices"
+            ],
+            "source": "resultados/f3.csv"
+          }
+        },
+        {
+          "label": "Scanned",
+          "block": {
+            "type": "chart",
+            "chart": "dots",
+            "title": "Scanned: none reaches the target",
+            "unit": "%",
+            "target": 95,
+            "rows": [
+              {
+                "label": "Lumen",
+                "value": 91.3,
+                "range": [
+                  73.2,
+                  97.6
+                ],
+                "note": "2.1 s",
+                "role": "main"
+              },
+              {
+                "label": "Sello OCR",
+                "value": 87.0,
+                "range": [
+                  67.9,
+                  95.5
+                ],
+                "note": "2.2 s",
+                "role": "backup"
+              }
+            ],
+            "sample": {
+              "n": 23,
+              "what": "scanned invoices"
+            },
+            "source": "resultados/f4.csv"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "Speed and backup",
+      "title": "Both chosen tools read an invoice in under 2 s and the backup lifts all four types",
+      "blocks": [
+        {
+          "type": "chart",
+          "chart": "hbar",
+          "title": "Seconds per invoice",
+          "lead": "Mean over the 719 invoices, on an idle machine.",
+          "unit": "s",
+          "ref": {
+            "value": 2,
+            "label": "2 s limit"
+          },
+          "rows": [
+            {
+              "label": "Trazo",
+              "value": 0.3,
+              "role": "main"
+            },
+            {
+              "label": "Lumen",
+              "value": 1.4,
+              "role": "backup"
+            },
+            {
+              "label": "Pliego",
+              "value": 0.2
+            },
+            {
+              "label": "Cálamo",
+              "value": 0.5
+            },
+            {
+              "label": "Sello OCR",
+              "value": 1.9
+            },
+            {
+              "label": "Vitela",
+              "value": 2.6
+            },
+            {
+              "label": "Ámbar OCR",
+              "value": 4.8
+            }
+          ],
+          "tags": [
+            "one machine"
+          ],
+          "source": "resultados/tiempos.csv"
+        },
+        {
+          "type": "chart",
+          "chart": "before-after",
+          "title": "Without backup → with backup",
+          "lead": "The backup only steps in when the main reader cannot find the tax id or the total.",
+          "unit": "%",
+          "target": 95,
+          "better": "higher",
+          "rows": [
+            {
+              "group": "Digital PDF",
+              "label": "all (412)",
+              "before": 99.3,
+              "after": 99.5
+            },
+            {
+              "group": "Digital PDF",
+              "label": "holdout (206)",
+              "before": 99.0,
+              "after": 99.5
+            },
+            {
+              "group": "PDF with tables",
+              "label": "all (188)",
+              "before": 98.4,
+              "after": 98.9
+            },
+            {
+              "group": "PDF with tables",
+              "label": "holdout (94)",
+              "before": 97.9,
+              "after": 98.9
+            },
+            {
+              "group": "Phone photo",
+              "label": "all (96)",
+              "before": 97.9,
+              "after": 99.0
+            },
+            {
+              "group": "Phone photo",
+              "label": "holdout (48)",
+              "before": 97.9,
+              "after": 97.9
+            },
+            {
+              "group": "Scanned",
+              "label": "all (23)",
+              "before": 91.3,
+              "after": 95.7
+            }
+          ],
+          "source": "resultados/respaldo.csv"
+        }
+      ]
+    },
+    {
+      "type": "chart",
+      "chart": "heatmap",
+      "label": "Fields",
+      "title": "The field lost most often is line items: 88.5% with Trazo",
+      "lead": "Share of each field read correctly. Darker = more is lost.",
+      "unit": "%",
+      "better": "higher",
+      "bins": [
+        80,
+        90,
+        95,
+        98,
+        100
+      ],
+      "columns": [
+        "Trazo",
+        "Lumen",
+        "Pliego",
+        "Vitela",
+        "Sello OCR"
+      ],
+      "rows": [
+        {
+          "label": "Issuer tax id",
+          "values": [
+            99.6,
+            99.0,
+            98.7,
+            96.2,
+            95.1
+          ],
+          "n": 719
+        },
+        {
+          "label": "Date",
+          "values": [
+            99.4,
+            99.2,
+            97.9,
+            97.0,
+            96.3
+          ],
+          "n": 719
+        },
+        {
+          "label": "Total",
+          "values": [
+            99.7,
+            99.3,
+            98.8,
+            96.9,
+            94.2
+          ],
+          "n": 719
+        },
+        {
+          "label": "Taxable base",
+          "values": [
+            98.9,
+            98.1,
+            96.4,
+            93.8,
+            91.0
+          ],
+          "n": 719
+        },
+        {
+          "label": "VAT",
+          "values": [
+            98.6,
+            98.3,
+            95.2,
+            92.5,
+            89.7
+          ],
+          "n": 719
+        },
+        {
+          "label": "Invoice number",
+          "values": [
+            99.2,
+            97.8,
+            97.1,
+            95.6,
+            93.3
+          ],
+          "n": 719
+        },
+        {
+          "label": "Line items",
+          "values": [
+            88.5,
+            91.2,
+            79.4,
+            84.0,
+            null
+          ],
+          "n": 604
+        },
+        {
+          "label": "IBAN",
+          "values": [
+            100,
+            94.4,
+            88.9,
+            null,
+            83.3
+          ],
+          "n": 18
+        }
+      ],
+      "source": "resultados/campos.csv"
+    },
+    {
+      "type": "table",
+      "label": "The 12 tools",
+      "title": "Only Trazo, Lumen and Pliego secure the target on digital PDF",
+      "lead": "Click a heading to sort. Accuracy is from the type each tool does best on.",
+      "sortable": true,
+      "search": true,
+      "columns": [
+        {
+          "key": "tool",
+          "label": "Tool"
+        },
+        {
+          "key": "family",
+          "label": "Family"
+        },
+        {
+          "key": "hit",
+          "label": "Accuracy",
+          "unit": "%",
+          "decimals": 1
+        },
+        {
+          "key": "secs",
+          "label": "s per invoice",
+          "decimals": 1
+        },
+        {
+          "key": "memory",
+          "label": "Memory",
+          "unit": "MB"
+        },
+        {
+          "key": "licence",
+          "label": "Licence"
+        },
+        {
+          "key": "goal",
+          "label": "95% target"
+        }
+      ],
+      "rows": [
+        {
+          "tool": "Trazo",
+          "family": "PDF reader",
+          "hit": 99.3,
+          "secs": 0.3,
+          "memory": 310,
+          "licence": "MIT",
+          "goal": {
+            "status": "pass"
+          },
+          "highlight": true
+        },
+        {
+          "tool": "Lumen",
+          "family": "Reader with OCR",
+          "hit": 98.8,
+          "secs": 1.4,
+          "memory": 1250,
+          "licence": "Apache 2.0",
+          "goal": {
+            "status": "pass"
+          },
+          "highlight": true
+        },
+        {
+          "tool": "Pliego",
+          "family": "PDF reader",
+          "hit": 98.1,
+          "secs": 0.2,
+          "memory": 180,
+          "licence": "AGPL",
+          "goal": {
+            "status": "pass"
+          }
+        },
+        {
+          "tool": "Cálamo",
+          "family": "PDF reader",
+          "hit": 96.4,
+          "secs": 0.5,
+          "memory": 240,
+          "licence": "MIT",
+          "goal": {
+            "status": "doubt",
+            "text": "margin in doubt"
+          }
+        },
+        {
+          "tool": "Vitela",
+          "family": "Reader with OCR",
+          "hit": 96.8,
+          "secs": 2.6,
+          "memory": 2100,
+          "licence": "Apache 2.0",
+          "goal": {
+            "status": "doubt",
+            "text": "margin in doubt"
+          }
+        },
+        {
+          "tool": "Sello OCR",
+          "family": "OCR",
+          "hit": 96.9,
+          "secs": 1.9,
+          "memory": 890,
+          "licence": "Apache 2.0",
+          "goal": {
+            "status": "doubt",
+            "text": "margin in doubt"
+          }
+        },
+        {
+          "tool": "Ámbar OCR",
+          "family": "OCR",
+          "hit": 95.8,
+          "secs": 4.8,
+          "memory": 3400,
+          "licence": "MIT",
+          "goal": {
+            "status": "doubt",
+            "text": "margin in doubt"
+          }
+        },
+        {
+          "tool": "Tinta",
+          "family": "PDF reader",
+          "hit": 93.2,
+          "secs": 0.1,
+          "memory": 95,
+          "licence": "BSD",
+          "goal": {
+            "status": "fail"
+          }
+        },
+        {
+          "tool": "Papiro OCR",
+          "family": "OCR",
+          "hit": 90.6,
+          "secs": 0.7,
+          "memory": 410,
+          "licence": "MIT",
+          "goal": {
+            "status": "fail"
+          }
+        },
+        {
+          "tool": "Folio",
+          "family": "PDF reader",
+          "hit": 88.6,
+          "secs": 0.9,
+          "memory": 520,
+          "licence": "MIT",
+          "goal": {
+            "status": "fail"
+          }
+        },
+        {
+          "tool": "Lacre",
+          "family": "Reader with OCR",
+          "hit": 84.9,
+          "secs": null,
+          "memory": null,
+          "licence": "paid",
+          "goal": {
+            "status": "fail"
+          }
+        },
+        {
+          "tool": "Glifo",
+          "family": "PDF reader",
+          "hit": null,
+          "secs": null,
+          "memory": null,
+          "licence": "MIT",
+          "goal": {
+            "status": "na",
+            "text": "crashes in round 1"
+          }
+        }
+      ],
+      "source": "resultados/resumen.csv"
+    },
+    {
+      "type": "checks",
+      "title": "4 of 7 checks passed; one fails",
+      "items": [
+        {
+          "check": "Results come out the same when recomputed",
+          "evidence": "python3 evaluate.py --all, two runs: all 719 rows match"
+        },
+        {
+          "check": "The holdout half was not used to tune rules",
+          "evidence": "348 invoices set aside before round 2"
+        },
+        {
+          "check": "No field gets worse when the backup is added",
+          "evidence": "0 of 5033 invoice × field pairs"
+        },
+        {
+          "check": "The report carries no customer data",
+          "evidence": "ids and figures only; tax ids found in the HTML: 0"
+        },
+        {
+          "check": "Timing holds on a busy machine",
+          "status": "doubt",
+          "evidence": "measured once with other jobs running: 0.7 s"
+        },
+        {
+          "check": "Lumen opens every photo",
+          "status": "fail",
+          "evidence": "2 photos rotated 90° come out empty"
+        },
+        {
+          "check": "Works on Linux",
+          "status": "na"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "label": "The change",
+      "title": "One main reader and one backup per type of invoice",
+      "kind": "diff",
+      "file": "config/readers.toml",
+      "text": "--- a/config/readers.toml\n+++ b/config/readers.toml\n@@ -1,5 +1,7 @@\n [pdf]\n-reader = \"folio\"\n+reader = \"trazo\"\n+backup = \"lumen\"\n \n [image]\n-reader = \"papiro-ocr\"\n+reader = \"lumen\"\n+backup = \"sello-ocr\""
+    },
+    {
+      "type": "decisions",
+      "title": "Trazo for PDF and Lumen for images, each with a backup",
+      "items": [
+        {
+          "decision": "Trazo as the PDF reader, with Lumen as backup",
+          "status": "chosen",
+          "why": "It is the only one that secures the target on both PDF types, and it takes 0.3 s."
+        },
+        {
+          "decision": "Lumen for photos and scans, with Sello OCR as backup",
+          "status": "chosen",
+          "why": "The best on images; with a backup it goes from 97.9% to 99.0% on photos."
+        },
+        {
+          "decision": "Pliego as the main reader",
+          "status": "discarded",
+          "why": "It drops to 94.1% with tables and its AGPL licence would force us to publish the code."
+        },
+        {
+          "decision": "Accept the reading of scanned invoices",
+          "status": "pending",
+          "why": "With 23 invoices the margin runs from 79% to 99%."
+        }
+      ]
+    },
+    {
+      "type": "caveats",
+      "title": "Scans and timings need more measuring",
+      "items": [
+        "Timings were measured on a single machine.",
+        "The photos come from 3 phone models; others may differ."
+      ]
+    },
+    {
+      "type": "next",
+      "items": [
+        "Collect about 150 scanned invoices and measure again.",
+        "Rotate photos before reading them and retry the 2 that fail.",
+        "Run the final exam on the 200 reserved invoices."
+      ]
+    }
+  ]
+}

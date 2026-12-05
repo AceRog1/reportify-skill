@@ -14,7 +14,12 @@
     "before": "antes",
     "better": "mejora",
     "worse": "empeora",
-    "same": "igual"
+    "same": "igual",
+    "meets": "cumple la meta de {target}",
+    "misses": "no cumple la meta de {target}",
+    "unsure": "pasa la meta de {target}, pero su margen no",
+    "range": "margen {low}–{high}",
+    "points": "puntos"
   },
   "labels": {
     "section": "Sección",
@@ -25,7 +30,12 @@
     "note": "Nota",
     "decisions": "Decisiones",
     "caveats": "Advertencias",
-    "next": "Siguientes pasos"
+    "next": "Siguientes pasos",
+    "matrix": "Matriz",
+    "steps": "Pasos",
+    "checks": "Comprobaciones",
+    "code": "Código",
+    "views": "Vistas"
   },
   "decisions": {
     "chosen": "elegida",
@@ -99,8 +109,73 @@
     "scatter_point": "cada punto de una dispersión es [x, y], con dos números.",
     "line_point": "en un gráfico «{kind}» cada valor es un número o null, no una lista.",
     "column_unused": "ninguna fila tiene la clave «{key}». Revisa el nombre o añade el dato a las filas.",
-    "not_here": "el bloque «{value}» no puede ir dentro de una section. Bloques válidos aquí: {options}.",
+    "not_here": "el bloque «{value}» no puede ir aquí. Bloques válidos aquí: {options}.",
     "hero_fields": "el primer kpi-delta va en la cabecera y ahí no se usan {fields}. Quítalos; si quieres cifras con título, pon otro kpi-delta más abajo.",
-    "scatter_x_values": "en una dispersión cada punto ya trae su x: quita «x.values»."
-  }
+    "scatter_x_values": "en una dispersión cada punto ya trae su x: quita «x.values».",
+    "kpi_figure": "cada cifra lleva «value», o bien «before» y «after» juntos.",
+    "unused_here": "«{key}» no se usa en un gráfico «{kind}». Quítalo.",
+    "range_order": "«range» va de menor a mayor y contiene el valor: [{low}, {high}] no contiene {value}.",
+    "bar_negative": "las barras parten de 0: no admiten valores negativos.",
+    "max_too_low": "«max» vale {max} y hay un valor de {top}. Sube «max» o quítalo.",
+    "row_length": "tiene {count} y hay {expected} columnas. Pon uno por columna.",
+    "bins_order": "«bins» va de menor a mayor, sin repetir."
+  },
+  "states": {
+    "pass": "cumple",
+    "doubt": "dudoso",
+    "fail": "no cumple",
+    "na": "no aplica"
+  },
+  "plot": {
+    "target": "meta {value}",
+    "main": "elegida",
+    "backup": "respaldo",
+    "other": "otras",
+    "range": "margen de error",
+    "pass": "cumple",
+    "doubt": "el margen cruza la meta",
+    "fail": "no cumple",
+    "value": "Valor",
+    "low": "Mínimo",
+    "high": "Máximo",
+    "verdict": "Veredicto",
+    "note": "Nota",
+    "before": "antes",
+    "after": "después",
+    "change": "Cambio",
+    "group": "Grupo",
+    "no_data": "sin dato",
+    "few": "atenuado: menos de {n} casos"
+  },
+  "steps": {
+    "result": "Qué dejó",
+    "pass": "hecho",
+    "doubt": "en parte",
+    "fail": "falló",
+    "na": "pendiente"
+  },
+  "checks": {
+    "pass": "pasa",
+    "doubt": "en duda",
+    "fail": "falla",
+    "na": "sin probar",
+    "count": {
+      "pass": "{n} en orden",
+      "doubt": "{n} en duda",
+      "fail": "{n} con fallo",
+      "na": "{n} sin probar"
+    }
+  },
+  "code": {
+    "code": "Código",
+    "diff": "Diff",
+    "console": "Consola",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  },
+  "table": {
+    "search": "Buscar…",
+    "count": "{n} de {m} filas"
+  },
+  "toc": "Secciones"
 }

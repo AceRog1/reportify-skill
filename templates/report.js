@@ -133,12 +133,57 @@ function initCharts() {
   paintCharts();
 }
 
+function showView(views, index) {
+  views.querySelectorAll(":scope > .pills button").forEach((button, i) => {
+    button.setAttribute("aria-pressed", i === index);
+  });
+  views.querySelectorAll(":scope > .view").forEach((view, i) => { view.hidden = i !== index; });
+  resizeCharts();
+}
+
+function plainText(text) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function searchTable(input) {
+  const tools = input.parentNode;
+  const rows = [...tools.nextElementSibling.querySelectorAll("tbody tr")];
+  const wanted = plainText(input.value.trim());
+  rows.forEach(row => { row.hidden = !plainText(row.textContent).includes(wanted); });
+  const count = tools.querySelector(".count");
+  count.textContent = count.dataset.text.replace("{n}", rows.filter(row => !row.hidden).length);
+}
+
+function sortTable(header) {
+  const body = header.closest("table").tBodies[0];
+  const descending = header.getAttribute("aria-sort") === "ascending";
+  const key = row => row.cells[header.cellIndex].dataset.v;
+  const compare = header.classList.contains("n")
+    ? (a, b) => (a === "") - (b === "") || a - b
+    : (a, b) => a.localeCompare(b, data.lang, { numeric: true });
+  const rows = [...body.rows].sort((a, b) => compare(key(a), key(b)));
+  body.append(...(descending ? rows.reverse() : rows));
+  [...header.parentNode.cells].forEach(cell => cell.removeAttribute("aria-sort"));
+  header.setAttribute("aria-sort", descending ? "descending" : "ascending");
+}
+
+function copyCode(button) {
+  const text = button.closest(".code").querySelector("pre").textContent;
+  const label = button.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    button.textContent = button.dataset.done;
+    setTimeout(() => { button.textContent = label; }, 1500);
+  });
+}
+
 let beforePrint = null;
 
 function preparePrint() {
   const closed = [...document.querySelectorAll("details:not([open])")];
-  beforePrint = { choice: root.dataset.choice, closed };
+  const hidden = [...document.querySelectorAll(".view[hidden]")];
+  beforePrint = { choice: root.dataset.choice, closed, hidden };
   closed.forEach(details => { details.open = true; });
+  hidden.forEach(view => { view.hidden = false; });
   setTheme("light", false);
   resizeCharts();
 }
@@ -146,6 +191,7 @@ function preparePrint() {
 function restoreAfterPrint() {
   if (!beforePrint) return;
   beforePrint.closed.forEach(details => { details.open = false; });
+  beforePrint.hidden.forEach(view => { view.hidden = true; });
   setTheme(beforePrint.choice, false);
   resizeCharts();
   beforePrint = null;
@@ -153,6 +199,20 @@ function restoreAfterPrint() {
 
 document.querySelectorAll("[data-choice-button]").forEach(button => {
   button.addEventListener("click", () => setTheme(button.dataset.choiceButton));
+});
+document.querySelectorAll(".views").forEach(views => {
+  views.querySelectorAll(":scope > .pills button").forEach((button, index) => {
+    button.addEventListener("click", () => showView(views, index));
+  });
+});
+document.querySelectorAll("table.sort th button").forEach(button => {
+  button.addEventListener("click", () => sortTable(button.parentNode));
+});
+document.querySelectorAll(".tools input").forEach(input => {
+  input.addEventListener("input", () => searchTable(input));
+});
+document.querySelectorAll("[data-copy]").forEach(button => {
+  button.addEventListener("click", () => copyCode(button));
 });
 document.querySelectorAll("details").forEach(details => details.addEventListener("toggle", resizeCharts));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintCharts);

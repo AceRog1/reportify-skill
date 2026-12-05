@@ -14,7 +14,12 @@
     "before": "before",
     "better": "better",
     "worse": "worse",
-    "same": "same"
+    "same": "same",
+    "meets": "meets the {target} target",
+    "misses": "misses the {target} target",
+    "unsure": "passes the {target} target, but its margin does not",
+    "range": "margin {low}–{high}",
+    "points": "points"
   },
   "labels": {
     "section": "Section",
@@ -25,7 +30,12 @@
     "note": "Note",
     "decisions": "Decisions",
     "caveats": "Caveats",
-    "next": "Next steps"
+    "next": "Next steps",
+    "matrix": "Matrix",
+    "steps": "Steps",
+    "checks": "Checks",
+    "code": "Code",
+    "views": "Views"
   },
   "decisions": {
     "chosen": "chosen",
@@ -99,8 +109,73 @@
     "scatter_point": "each scatter point is [x, y], with two numbers.",
     "line_point": "in a “{kind}” chart each value is a number or null, not a list.",
     "column_unused": "no row has the key “{key}”. Check the name or add the value to the rows.",
-    "not_here": "the “{value}” block cannot go inside a section. Valid blocks here: {options}.",
+    "not_here": "the “{value}” block cannot go here. Valid blocks here: {options}.",
     "hero_fields": "the first kpi-delta goes in the header, where {fields} are not used. Remove them; for figures with a title, add another kpi-delta further down.",
-    "scatter_x_values": "in a scatter chart each point already has its x: remove “x.values”."
-  }
+    "scatter_x_values": "in a scatter chart each point already has its x: remove “x.values”.",
+    "kpi_figure": "each figure takes “value”, or “before” and “after” together.",
+    "unused_here": "“{key}” is not used in a “{kind}” chart. Remove it.",
+    "range_order": "“range” goes from low to high and contains the value: [{low}, {high}] does not contain {value}.",
+    "bar_negative": "bars start at 0: negative values are not allowed.",
+    "max_too_low": "“max” is {max} and there is a value of {top}. Raise “max” or remove it.",
+    "row_length": "has {count} and there are {expected} columns. Give one per column.",
+    "bins_order": "“bins” goes from low to high, without repeats."
+  },
+  "states": {
+    "pass": "pass",
+    "doubt": "unclear",
+    "fail": "fail",
+    "na": "n/a"
+  },
+  "plot": {
+    "target": "target {value}",
+    "main": "chosen",
+    "backup": "backup",
+    "other": "others",
+    "range": "margin of error",
+    "pass": "meets the target",
+    "doubt": "the margin crosses the target",
+    "fail": "misses the target",
+    "value": "Value",
+    "low": "Low",
+    "high": "High",
+    "verdict": "Verdict",
+    "note": "Note",
+    "before": "before",
+    "after": "after",
+    "change": "Change",
+    "group": "Group",
+    "no_data": "no data",
+    "few": "dimmed: fewer than {n} cases"
+  },
+  "steps": {
+    "result": "Outcome",
+    "pass": "done",
+    "doubt": "partly",
+    "fail": "failed",
+    "na": "pending"
+  },
+  "checks": {
+    "pass": "pass",
+    "doubt": "unclear",
+    "fail": "fail",
+    "na": "not run",
+    "count": {
+      "pass": "{n} passed",
+      "doubt": "{n} unclear",
+      "fail": "{n} failed",
+      "na": "{n} not run"
+    }
+  },
+  "code": {
+    "code": "Code",
+    "diff": "Diff",
+    "console": "Console",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "table": {
+    "search": "Search…",
+    "count": "{n} of {m} rows"
+  },
+  "toc": "Sections"
 }

@@ -3,15 +3,17 @@ import json
 from pathlib import Path
 from string import Template
 
-from blocks import Context, esc, is_small_sample, kpi_delta, render_block, sample_warning
+from blocks import Context, is_small_sample, kpi_delta, label_of, render_block, sample_warning
+from meaning import blocks_with_paths
+from parts import esc
 from texts import language, text_for
 from theme import load_theme, theme_css
-from validate import blocks_with_paths
 
 ROOT = Path(__file__).parent.parent
 ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
 ECHARTS_SRI = "sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD"
 THEME_CHOICES = ("auto", "light", "dark")
+TOC_FROM = 4
 ARROWS = {"prev": "←", "next": "→"}
 GENERATOR = '<meta name="generator" content="reportify">'
 
@@ -62,7 +64,8 @@ def render(report, theme_name="reportify", nav=None):
     blocks = with_sample_caveats(report["blocks"], ctx)
     tldr = first(blocks, "tldr")
     kpis = first(blocks, "kpi-delta")
-    sections = [render_block(block, ctx) for block in blocks if block is not tldr and block is not kpis]
+    shown = [block for block in blocks if block is not tldr and block is not kpis]
+    sections = [render_block(block, ctx, number) for number, block in enumerate(shown, 1)]
     return Template(read("templates/page.html")).substitute(
         lang=lang,
         generator=GENERATOR,
@@ -75,6 +78,7 @@ def render(report, theme_name="reportify", nav=None):
         theme_label=ctx.t("theme.label"),
         theme_buttons=theme_buttons(ctx),
         hero=hero(report, tldr, kpis, ctx),
+        toc=toc(shown, ctx),
         sections="\n".join(sections),
         footer=ctx.t("footer"),
         data=script_json({
@@ -96,6 +100,13 @@ def topbar(report, ctx, nav):
         + f'<span class="where">{" · ".join(parts)}</span>'
         + version_link("next", nav.get("next"), ctx)
     )
+
+
+def toc(blocks, ctx):
+    if len(blocks) < TOC_FROM:
+        return ""
+    links = "".join(f'<a href="#s-{n}">{n} · {label_of(block, ctx)}</a>' for n, block in enumerate(blocks, 1))
+    return f'<nav class="toc" aria-label="{ctx.t("toc")}">{links}</nav>'
 
 
 def version_link(direction, target, ctx):

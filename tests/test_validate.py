@@ -14,9 +14,11 @@ CLI = ROOT / "scripts" / "reportify.py"
 SPANISH = json.loads((ROOT / "i18n" / "es.json").read_text(encoding="utf-8"))
 ENGLISH = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
 EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encoding="utf-8"))
-TOP_LEVEL_BLOCKS = "tldr, section, kpi-delta, chart, table, cards, note, decisions, caveats, next"
-INNER_BLOCKS = "kpi-delta, chart, table, cards, note, decisions, caveats, next"
+NEW_BLOCKS = "matrix, steps, checks, code, views"
+TOP_LEVEL_BLOCKS = f"tldr, section, kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
+INNER_BLOCKS = f"kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
+CHART_KINDS = "line, bar, scatter, dots, hbar, before-after, heatmap"
 
 
 def tldr(**fields):
@@ -201,7 +203,7 @@ class SuggestionTest(ProblemAssertions):
 
     def test_misspelled_enum_value(self):
         block = {**line_chart([1, 2, 3]), "chart": "lines"}
-        expected = says("blocks[1].chart", "enum", value="lines", options="line, bar, scatter") + suggests("line")
+        expected = says("blocks[1].chart", "enum", value="lines", options=CHART_KINDS) + suggests("line")
         self.assertExactProblem(report_with(block), expected)
 
     def test_misspelled_decision_status(self):
@@ -340,7 +342,7 @@ class ReviewCasesTest(ProblemAssertions):
         self.assertIn(says("blocks[1].series[0].values", "series_length", count=2, expected=3), problems)
 
     def test_table_cells_are_text_numbers_or_null(self):
-        expected = says("blocks[1].rows[0].a", "type", expected="texto / un número / null", got="true o false")
+        expected = says("blocks[1].rows[0].a", "type", expected="texto / un número / null / un objeto", got="true o false")
         self.assertExactProblem(report_with(table(["a"], [{"a": True}])), expected)
 
     def test_highlight_is_a_documented_row_flag(self):
@@ -360,6 +362,86 @@ class ReviewCasesTest(ProblemAssertions):
     def test_values_in_messages_are_written_as_json(self):
         expected = says("blocks[1].type", "block_type", value='["note"]', options=TOP_LEVEL_BLOCKS)
         self.assertProblem(report_with({"type": ["note"]}), expected)
+
+
+class MatrixProblemsTest(ProblemAssertions):
+    def matrix(self, cells):
+        return {"type": "matrix", "columns": [{"label": "R1"}, {"label": "R2"}], "rows": [{"label": "A", "cells": cells}]}
+
+    def test_matrix_passes(self):
+        self.assertEqual(validate(report_with(self.matrix(["pass", "na"])), SPANISH), [])
+
+    def test_one_cell_per_column(self):
+        expected = says("blocks[1].rows[0].cells", "row_length", count=1, expected=2)
+        self.assertExactProblem(report_with(self.matrix(["pass"])), expected)
+
+    def test_unknown_state(self):
+        expected = says("blocks[1].rows[0].cells[1]", "enum", value="ok", options="pass, doubt, fail, na")
+        self.assertProblem(report_with(self.matrix(["pass", "ok"])), expected)
+
+
+class ViewsProblemsTest(ProblemAssertions):
+    def views(self, *blocks):
+        return {"type": "views", "views": [{"label": f"vista {i}", "block": block} for i, block in enumerate(blocks)]}
+
+    def test_views_pass(self):
+        block = self.views(table(["a"], [{"a": 1}]), line_chart([1, 2, 3]))
+        self.assertEqual(validate(report_with(block), SPANISH), [])
+
+    def test_views_need_at_least_two(self):
+        block = self.views(table(["a"], [{"a": 1}]))
+        self.assertExactProblem(report_with(block), says("blocks[1].views", "min_items", n=2))
+
+    def test_views_only_hold_charts_tables_and_matrices(self):
+        block = self.views({"type": "note", "text": "x"}, table(["a"], [{"a": 1}]))
+        expected = says("blocks[1].views[0].block.type", "not_here", value="note", options="chart, table, matrix")
+        self.assertExactProblem(report_with(block), expected)
+
+    def test_meaning_checks_go_inside_views(self):
+        block = self.views(line_chart([1, 2]), table(["a"], [{"a": 1}]))
+        expected = says("blocks[1].views[0].block.series[0].values", "series_length", count=2, expected=3)
+        self.assertExactProblem(report_with(block), expected)
+
+    def test_meaning_checks_go_inside_views_in_sections(self):
+        block = section(self.views(scatter([5]), table(["a"], [{"a": 1}])))
+        expected = says("blocks[1].blocks[0].views[0].block.series[0].values[0]", "scatter_point")
+        self.assertExactProblem(report_with(block), expected)
+
+
+class TableCellTest(ProblemAssertions):
+    def test_status_cell_passes(self):
+        rows = [{"a": {"status": "doubt", "text": "92 %"}}, {"a": {"status": "na"}}]
+        self.assertEqual(validate(report_with({**table(["a"], rows), "sortable": True, "search": True}), SPANISH), [])
+
+    def test_status_cell_needs_its_status(self):
+        expected = says("blocks[1].rows[0].a", "required", key="status")
+        self.assertExactProblem(report_with(table(["a"], [{"a": {"text": "92 %"}}])), expected)
+
+    def test_status_cell_with_unknown_state(self):
+        expected = says("blocks[1].rows[0].a.status", "enum", value="ok", options="pass, doubt, fail, na")
+        self.assertProblem(report_with(table(["a"], [{"a": {"status": "ok"}}])), expected)
+
+
+class FigureTest(ProblemAssertions):
+    def figure(self, **item):
+        return {"type": "kpi-delta", "items": [{"label": "F1", **item}]}
+
+    def test_value_alone_passes(self):
+        self.assertEqual(validate(report_with(self.figure(value=0.86, target=0.85)), SPANISH), [])
+
+    def test_figure_without_numbers(self):
+        self.assertExactProblem(report_with(self.figure()), says("blocks[1].items[0]", "kpi_figure"))
+
+    def test_before_without_after(self):
+        self.assertExactProblem(report_with(self.figure(before=0.81)), says("blocks[1].items[0]", "kpi_figure"))
+
+    def test_margin_must_contain_the_figure(self):
+        expected = says("blocks[1].items[0].range", "range_order", low=97, high=99, value=0.86)
+        self.assertExactProblem(report_with(self.figure(value=0.86, range=[97, 99])), expected)
+
+    def test_value_and_change_together(self):
+        block = self.figure(value=0.86, before=0.81, after=0.86)
+        self.assertExactProblem(report_with(block), says("blocks[1].items[0]", "kpi_figure"))
 
 
 class CliEdgeCasesTest(CliCase):

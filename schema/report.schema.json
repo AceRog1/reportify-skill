@@ -1240,7 +1240,7 @@
           "$ref": "#/$defs/text"
         },
         "option": {
-          "description": "Opciones de ECharts en JSON puro. Hereda paleta, texto y ejes del tema; los colores van como tokens: «var(--s1)», «var(--ink2)».",
+          "description": "Opciones de ECharts en JSON puro. Hereda paleta, texto y ejes del tema; los colores van como tokens: «var(--s1)», «var(--ink2)». Sin direcciones de fuera, sin HTML en los textos (solo <br>) y sin «link».",
           "type": "object"
         },
         "height": {
@@ -1250,7 +1250,7 @@
           "maximum": 900
         },
         "html": {
-          "description": "HTML estático: sin scripts, sin <style>, sin nada de fuera. Los colores van en «style» con las variables del tema.",
+          "description": "HTML estático con etiquetas de texto, tablas, <img> incrustada (data:image) y SVG de dibujo. Sin scripts, <style>, enlaces ni nada de fuera; los colores van en «style» con las variables del tema. Se vuelve a escribir al generar el informe.",
           "$ref": "#/$defs/text"
         }
       }

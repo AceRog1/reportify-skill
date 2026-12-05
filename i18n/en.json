@@ -125,11 +125,20 @@
     "custom_height": "“height” is only used with “option”. Remove it.",
     "too_short": "is too short to be useful later. Write a sentence of at least {n} words: this decides which pieces get added.",
     "fixed_color": "“{value}” is a fixed color and does not change in dark mode. Use a theme color: var(--ink), var(--ink2), var(--s1) to var(--s6), var(--good), var(--warn), var(--bad).",
-    "html_tag": "<{tag}> is not allowed: the HTML of a custom piece is static and lives entirely in the report. Remove the tag; styling goes in the “style” attribute.",
+    "html_tag": "<{tag}> is not allowed in a custom piece. Valid tags: {options}.",
+    "html_in_svg": "<{tag}> cannot go inside <svg>. Move it out of the <svg>; to write inside the drawing use <text>.",
+    "svg_outside": "<{tag}> only goes inside <svg>. Put it in an <svg>.",
+    "html_comment": "comments, <!DOCTYPE>, CDATA and <?…?> are not allowed in a custom piece. Remove them.",
+    "html_attribute": "“{name}” is not allowed on <{tag}>. Remove it; looks go in “style” or in SVG drawing attributes.",
+    "html_src": "“src” only goes on <img> and only with an embedded image: data:image/png;base64,… (png, jpeg, gif or webp). Embed the image or remove it.",
+    "html_id": "the id “{value}” may clash with the report's own. Start it with “{prefix}”: “{prefix}{value}”.",
+    "html_css": "“{name}” contains “{found}”, which can pull something from outside the report. Remove it; your own gradient or clip is used with url(#fig-…) in an SVG attribute.",
     "html_unclosed": "<{tag}> is never closed and would break the rest of the report. Add </{tag}>.",
     "html_stray": "</{tag}> closes a tag that is not open. Remove it or open <{tag}> first.",
     "html_handler": "“{name}” runs code and a custom piece is static. Remove the attribute.",
-    "html_external": "“{name}” points outside the report, which must open offline. Embed the image as data: or remove the address."
+    "option_outside": "contains “{found}”, which points outside the report, and the report must open offline. Remove the address or embed the image as image://data:image/png;base64,…; if it is only text, write it without “:” or “//”.",
+    "option_markup": "contains HTML (“{found}”) and texts in “option” go without tags. Remove them; for a line break use <br>.",
+    "option_key": "“{key}” is not allowed in a custom piece: it opens addresses or adds unchecked styles. Remove it."
   },
   "states": {
     "pass": "pass",

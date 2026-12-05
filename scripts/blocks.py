@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from html import escape
 
+from custom import static_html
 from fmt import decimals_of, number, with_unit
 from parts import SMALL_SAMPLE, STATES, change_mark, chips, data_table, esc, figure_notes, pill, state_pill, verdict
 from plots import PLOTS
@@ -176,7 +177,7 @@ def custom(block, ctx):
 
 def custom_box(block, ctx):
     if "html" in block:
-        return f'<div class="custom">{block["html"]}</div>'
+        return f'<div class="custom">{static_html(block["html"])}</div>'
     chart_id = f"chart-{len(ctx.charts) + 1}"
     ctx.charts.append({"id": chart_id, "option": block["option"]})
     label = esc(block.get("title", block["wanted"]))

@@ -117,7 +117,7 @@ def kpi_card(item, ctx):
 
 
 def kpi_target(item, value, ctx):
-    target = ctx.plain(item["target"], unit=item.get("unit", ""))
+    target = ctx.plain(item["target"], item.get("decimals"), item.get("unit", ""))
     state = verdict(value, item["target"], item.get("better"), item.get("range", ()))
     css, symbol, words = KPI_VERDICT[state]
     return f'<span class="{css}">{symbol} {ctx.t("kpi." + words, target=target)}</span>'

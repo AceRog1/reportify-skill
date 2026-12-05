@@ -340,6 +340,10 @@ class KpiTargetTest(PageTest):
         html = self.page(self.figure(value=98.9, target=95, range=[97.8, 99.5]))
         self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="95\u00a0%"), html)
 
+    def test_target_follows_the_decimals_of_the_figure(self):
+        html = self.page(self.figure(value=0.807, target=0.8, decimals=3, unit=""))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="0,800"), html)
+
     def test_lower_is_better_target(self):
         html = self.page(self.figure(value=120, target=200, better="lower", unit="ms"))
         self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="200\u00a0ms"), html)

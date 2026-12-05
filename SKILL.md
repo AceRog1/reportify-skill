@@ -33,9 +33,11 @@ El informe crece con el trabajo hecho, no con lo que se puede contar.
 
 | Trabajo | Tamaño |
 |---|---|
-| Un cambio pequeño, una sola medida | S: unos 3 bloques |
-| Lo normal: varias pruebas, una comparación | M: 5 o 6 bloques |
-| Largo: muchas rondas, muchas opciones | L: 8 a 10 bloques, con el detalle plegado |
+| Un cambio pequeño, una sola medida | S: unos 3 bloques (la evidencia, `caveats` y `next`) |
+| Lo normal: varias pruebas, una comparación | M: de 5 a 7 bloques (el orden por defecto, con una o dos secciones de evidencia) |
+| Largo: muchas rondas, muchas opciones | L: de 8 a 10 bloques, con más secciones de evidencia y el detalle plegado |
+
+Un bloque es un apartado de la raíz del informe. La cabecera (`tldr` y el primer `kpi-delta`) no cuenta, y una `section` cuenta como uno, lleve lo que lleve dentro.
 
 La cabecera no crece nunca: una frase de conclusión y 3 o 4 cifras. Lo que crece es el detalle, y va plegado con `detail: true`.
 
@@ -67,7 +69,8 @@ Según el trabajo:
 - Cada `title` dice lo que se encontró, no el tema: «3 de 7 herramientas aseguran la meta», no «Comparación de herramientas».
 - Frases cortas y palabras simples. Si un término técnico hace falta, explícalo la primera vez.
 - Poco texto y mucha evidencia. Si un párrafo cuenta cifras, conviértelo en una pieza. No pegues dentro un `.md` largo.
-- Una cifra pequeña o dudosa se marca: `sample` con el tamaño de la muestra, `range` con el margen.
+- Una cifra dudosa se marca: `range` con su margen, en la cifra o en la fila. Si un bloque entero sale de pocos casos, lleva `sample` en el bloque; su aviso se añade por sí mismo a las advertencias, así que no lo repitas en `caveats`.
+- Los números que escribas dentro de un texto no se formatean: escríbelos como se escriben en el idioma del informe («0,86» en español, «0.86» en inglés).
 - El informe va en el idioma en que te habla el usuario: `"lang": "es"` o `"en"`.
 
 ## 5. Genera
@@ -82,11 +85,15 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/reportify.py" render .reportify/draft.json
 ```
 
 3. Si el JSON tiene problemas, no se genera nada y sale una lista: dónde está cada uno (`blocks[1].rows[0]`) y cómo arreglarlo. Aplica el arreglo y vuelve a generar. No quites contenido para que pase: si una pieza no admite lo que querías, usa otra y apúntalo en `gaps`.
+4. Antes de avisar, relee el borrador y busca tres cosas: advertencias que repiten el aviso de un `sample`, titulares que nombran el tema en vez del resultado, y números dentro de un texto sin el formato del idioma. Si corriges algo, genera con `--replace`, que reemplaza la última versión en vez de crear otra:
 
-El comando deja `REPORT.html` en la raíz y guarda la versión en `.reportify/reports/`. En un repositorio git, la primera vez añade ambos a `.gitignore` y lo dice: pásale ese aviso al usuario.
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/reportify.py" render .reportify/draft.json --replace
+```
 
-- Cada informe que el usuario ve es una versión nueva. Si te pide un cambio después de verlo, edita el borrador y vuelve a generar igual: así queda registrado qué se corrigió.
-- `--replace` reemplaza la última versión. Úsalo solo para arreglar algo antes de enseñar el informe.
+El comando deja `REPORT.html` en la raíz y guarda cada versión en `.reportify/reports/`. En un repositorio git, la primera vez añade `/REPORT.html`, `/HISTORY.html` y `/.reportify/` a `.gitignore` y lo dice. `HISTORY.html` es un nombre reservado para más adelante; hoy no se crea. En `.reportify/config.json` quedan el idioma, el tema y `track`; todavía no hay comando para cambiarlos.
+
+- Cada informe que el usuario ve es una versión nueva. Si te pide un cambio después de verlo, edita el borrador y genera sin `--replace`: así queda registrado qué se corrigió.
 - `check` en lugar de `render` valida sin publicar.
 - Si el proyecto no usa git y no estás en su raíz, añade `--project <raíz>`.
 
@@ -102,6 +109,7 @@ Dile al usuario, en pocas líneas:
 
 - la ruta de `REPORT.html`;
 - la conclusión, en dos o tres líneas;
-- si usaste `custom` o apuntaste `gaps`, una línea que lo diga.
+- si usaste `custom` o apuntaste `gaps`, una línea que lo diga;
+- si el comando avisó de que tocó `.gitignore`, ese aviso.
 
 No repitas el informe en el chat.

@@ -51,7 +51,7 @@ def with_target(numbers, block):
 def target_label(block, ctx):
     if "target" not in block:
         return ""
-    return ctx.t("plot.target", value=ctx.plain(block["target"], unit=block.get("unit", "")))
+    return ctx.t("plot.target", value=ctx.plain(block["target"], block.get("decimals"), block.get("unit", "")))
 
 
 def track(marks, scale, line=None):

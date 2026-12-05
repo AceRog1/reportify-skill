@@ -970,6 +970,21 @@
         "na"
       ]
     },
+    "worded-state": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/state"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
     "steps": {
       "description": "Qué se hizo, en orden: una tarjeta por paso con lo que dejó y su estado.",
       "type": "object",
@@ -1026,7 +1041,15 @@
           "$ref": "#/$defs/text"
         },
         "status": {
-          "$ref": "#/$defs/state"
+          "description": "Un estado, o un estado con su palabra: {\"status\": \"fail\", \"text\": \"descartado\"}.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/state"
+            },
+            {
+              "$ref": "#/$defs/worded-state"
+            }
+          ]
         },
         "current": {
           "description": "El paso en el que está el trabajo.",

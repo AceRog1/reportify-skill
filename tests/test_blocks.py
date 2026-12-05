@@ -340,6 +340,10 @@ class KpiTargetTest(PageTest):
         html = self.page(self.figure(value=98.9, target=95, range=[97.8, 99.5]))
         self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="95\u00a0%"), html)
 
+    def test_target_follows_the_decimals_of_the_figure(self):
+        html = self.page(self.figure(value=0.807, target=0.8, decimals=3, unit=""))
+        self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="0,800"), html)
+
     def test_lower_is_better_target(self):
         html = self.page(self.figure(value=120, target=200, better="lower", unit="ms"))
         self.assertIn("✓ " + SPANISH["kpi"]["meets"].format(target="200\u00a0ms"), html)
@@ -422,6 +426,19 @@ class StepsTest(PageTest):
             with self.subTest(state=state):
                 block = self.block({"title": "Paso", "status": state})
                 self.assertIn(f'<span class="s">{symbol}</span>{SPANISH["steps"][state]}', block)
+
+    def test_a_status_can_carry_its_own_word(self):
+        block = self.block({"title": "Paso", "status": {"status": "fail", "text": "descartado"}})
+        self.assertIn('<span class="s">✕</span>descartado', block)
+        self.assertNotIn(SPANISH["steps"]["fail"], block)
+
+    def test_a_status_object_without_a_word_keeps_the_default(self):
+        block = self.block({"title": "Paso", "status": {"status": "doubt"}})
+        self.assertIn(f'<span class="s">≈</span>{SPANISH["steps"]["doubt"]}', block)
+
+    def test_the_word_of_a_status_is_escaped(self):
+        block = self.block({"title": "Paso", "status": {"status": "fail", "text": MARKUP}})
+        self.assertNotIn(MARKUP, block)
 
     def test_current_step_is_marked(self):
         block = self.block({"title": "Uno"}, {"title": "Dos", "current": True})

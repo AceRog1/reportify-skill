@@ -408,6 +408,28 @@ class ViewsProblemsTest(ProblemAssertions):
         self.assertExactProblem(report_with(block), expected)
 
 
+class StepStatusTest(ProblemAssertions):
+    def steps(self, status):
+        return report_with({"type": "steps", "items": [{"title": "Probar lectores", "status": status}]})
+
+    def test_a_state_or_a_state_with_its_word_passes(self):
+        for status in ("fail", {"status": "fail"}, {"status": "fail", "text": "descartado"}):
+            with self.subTest(status=status):
+                self.assertEqual(validate(self.steps(status), SPANISH), [])
+
+    def test_a_word_alone_is_not_a_state(self):
+        expected = says("blocks[1].items[0].status", "enum", value="descartado", options="pass, doubt, fail, na")
+        self.assertExactProblem(self.steps("descartado"), expected)
+
+    def test_the_state_inside_is_checked(self):
+        expected = says("blocks[1].items[0].status.status", "enum", value="descartado", options="pass, doubt, fail, na")
+        self.assertExactProblem(self.steps({"status": "descartado"}), expected)
+
+    def test_the_word_needs_its_state(self):
+        expected = says("blocks[1].items[0].status", "required", key="status")
+        self.assertExactProblem(self.steps({"text": "descartado"}), expected)
+
+
 class TableCellTest(ProblemAssertions):
     def test_status_cell_passes(self):
         rows = [{"a": {"status": "doubt", "text": "92 %"}}, {"a": {"status": "na"}}]

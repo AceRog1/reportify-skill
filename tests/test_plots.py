@@ -64,6 +64,10 @@ class DotsTest(PageTest):
         self.assertIn(SPANISH["plot"]["target"].format(value="90 %"), block)
         self.assertIn('class="line"', block)
 
+    def test_target_label_follows_the_decimals_of_the_chart(self):
+        block = self.chart({"label": "A", "value": 0.807}, target=0.8, decimals=3)
+        self.assertIn(SPANISH["plot"]["target"].format(value="0,800"), block)
+
     def test_verdict_goes_before_the_name(self):
         rows = [
             {"label": "seguro", "value": 97, "range": [94, 99]},

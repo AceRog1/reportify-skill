@@ -3,6 +3,7 @@ name: reportify
 description: Convierte un trabajo terminado en un informe HTML corto y visual (REPORT.html) con la conclusión, las cifras, los gráficos, lo que se comprobó y lo que falló, en lugar de un resumen largo en markdown. Úsala cuando el usuario pida un informe, un reporte o un resumen visual del trabajo hecho ("hazme el informe", "genera el reporte", "reportify"). Turns finished work into a short, visual HTML report; use it when the user asks for a report or a visual summary of the work done.
 when_to_use: Si nadie lo pidió y acaba un trabajo largo (muchas iteraciones, muchos archivos cambiados, experimentos con métricas, una evaluación o una investigación larga), ofrécela en una línea y espera la respuesta. After long work nobody asked to summarize (experiments, evaluations, large changes, long research), offer it in one line and wait for the answer.
 argument-hint: "[en qué centrar el informe]"
+license: Apache-2.0
 allowed-tools: Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/reportify.py" *)
 ---
 

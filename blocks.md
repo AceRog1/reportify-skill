@@ -51,6 +51,7 @@ Un informe completo de modelo: `examples/eval-herramientas.json` (en inglés, `e
 - El `tldr` y el primer `kpi-delta` de la raíz forman la cabecera. Cada uno de los demás bloques de la raíz es un apartado numerado; con 4 o más aparece un índice arriba.
 - Los textos son texto plano: no se interpreta markdown ni HTML.
 - Los números van como números (`99.2`, no `"99,2 %"`): la unidad va en `unit` y el formato lo pone el informe.
+- Los números escritos dentro de un texto (`evidence`, `why`, `note`, `caption`, las advertencias) no se formatean: escríbelos a mano como se escriben en el idioma del informe («0,86» en español, «0.86» en inglés).
 
 ## Campos que se repiten
 
@@ -63,9 +64,28 @@ Un informe completo de modelo: `examples/eval-herramientas.json` (en inglés, `e
 | `tags` | Etiquetas cortas bajo el titular: «412 facturas», «una máquina» | `chart`, `table`, `custom` |
 | `caption` | Nota al pie | `chart`, `table`, `matrix`, `custom` |
 | `source` | De dónde sale el dato: un archivo o un comando | `chart`, `table`, `matrix`, `custom` |
-| `sample` | Tamaño de la muestra: `{"n": 23, "what": "facturas escaneadas"}`. Con menos de 30 sale un aviso y se añade solo a las advertencias | `kpi-delta`, `chart`, `table`, `matrix`, `cards` |
+| `sample` | Tamaño de la muestra del bloque; ver abajo | `kpi-delta`, `chart`, `table`, `matrix`, `cards` |
 
 Los estados son siempre los mismos cuatro: `pass` (✓), `doubt` (≈), `fail` (✕) y `na` (no aplica o aún no se hizo).
+
+### sample
+
+Dice de cuántos casos salen las cifras de un bloque. Va en el bloque, junto a `type`; no va dentro de una cifra ni de una fila (el margen de una cifra suelta es `range`).
+
+```json
+{
+  "type": "chart",
+  "chart": "hbar",
+  "title": "Las escaneadas tardan el triple",
+  "unit": "s",
+  "sample": {"n": 23, "what": "facturas escaneadas"},
+  "rows": [{"label": "PDF digital", "value": 0.3}, {"label": "Escaneada", "value": 0.9}]
+}
+```
+
+- Con `n` menor que 30 sale sobre el bloque el aviso «Solo 23 facturas escaneadas: orientativo.».
+- `what` se mete tal cual en esa frase: va en minúscula, sin punto y concordando con `n`.
+- El mismo aviso se añade por sí mismo a las advertencias del informe. No lo repitas en `caveats`.
 
 ## tldr
 
@@ -94,6 +114,7 @@ Las cifras que resumen el trabajo. El primero de la raíz va en la cabecera y ah
   "type": "kpi-delta",
   "items": [
     {"label": "Facturas leídas bien", "value": 99.2, "unit": "%", "target": 95, "range": [98.2, 99.6], "note": "713 de 719"},
+    {"label": "Escaneadas leídas bien", "before": 91.3, "after": 95.7, "unit": "%", "better": "higher", "target": 95, "range": [79.0, 99.2], "note": "22 de 23"},
     {"label": "Tiempo por factura", "before": 2.4, "after": 0.5, "unit": "s", "better": "lower"},
     {"label": "Herramientas probadas", "value": 12}
   ]
@@ -101,12 +122,14 @@ Las cifras que resumen el trabajo. El primero de la raíz va en la cabecera y ah
 ```
 
 - Cada cifra lleva `value`, o bien `before` y `after` juntos.
+- `before` y `after` se combinan con `target` y `range`: los dos se aplican al `after`.
 - `better`: `higher` o `lower`. Con `before` y `after` decide si el cambio sale como mejora o como empeora; sin `better` solo sale la flecha.
 - `target`: la meta. Añade el veredicto (cumple o no cumple). Si lo bueno es quedar por debajo, pon `better: "lower"`.
 - `range`: el margen de error `[mínimo, máximo]`. Si la cifra pasa la meta pero el margen no, el veredicto sale dudoso. Ponlo siempre que la muestra sea pequeña.
 - `note`: una línea corta bajo la cifra: «22 de 23», «media de 5 semillas».
-- `decimals`: cuántos decimales se muestran; si falta, salen de los datos.
-- Entre 3 y 4 cifras. La diferencia entre dos porcentajes se escribe sola en puntos.
+- `decimals`: cuántos decimales se muestran; si falta, salen de los datos. Si lo pones, la meta se escribe con los mismos.
+- `sample` va en el bloque, junto a `items`, y vale para todas sus cifras.
+- Entre 3 y 4 cifras. La diferencia entre dos porcentajes se escribe en puntos sin que hagas nada.
 - No lo uses para listar muchas métricas: eso es una `table`.
 
 ## steps
@@ -117,23 +140,37 @@ Cómo fue el trabajo: una tarjeta por paso, en orden.
 {
   "type": "steps",
   "label": "Proceso",
-  "title": "De 12 herramientas a una selección, en tres rondas",
+  "title": "De 12 herramientas a una selección, en cuatro rondas",
   "items": [
     {"kicker": "Ronda 1", "title": "Cribar", "fact": "60 facturas · 12 herramientas", "result": "8 leen los cuatro tipos sin caerse.", "status": "pass"},
-    {"kicker": "Ronda 2", "title": "Medir con margen", "fact": "719 facturas · 8 herramientas", "result": "Las escaneadas quedan en duda.", "status": "doubt", "current": true},
-    {"kicker": "Ronda 3", "title": "Examen final", "fact": "200 facturas que nadie ha visto", "status": "na"}
+    {"kicker": "Ronda 2", "title": "Entrenar un lector propio", "fact": "3 días · 400 facturas", "result": "Leía bien, pero tardaba 9 s por factura.", "status": {"status": "fail", "text": "descartado"}},
+    {"kicker": "Ronda 3", "title": "Medir con margen", "fact": "719 facturas · 8 herramientas", "result": "Las escaneadas quedan en duda.", "status": "doubt", "current": true},
+    {"kicker": "Ronda 4", "title": "Examen final", "fact": "200 facturas que nadie ha visto", "status": "na"}
   ]
 }
 ```
 
 - Solo `title` es obligatorio. `fact` es el dato del paso; `result`, lo que dejó.
 - `status`: `pass` hecho, `doubt` en parte, `fail` falló, `na` pendiente. `current: true` marca el paso en el que está el trabajo.
+- Si la palabra no cuenta lo que pasó, pon la tuya: `{"status": "fail", "text": "descartado"}`. El símbolo y el color siguen al estado.
 - Incluye los pasos que fallaron o se abandonaron: son parte de lo que pasó.
-- No lo uses para lo que falta por hacer (eso es `next`) ni para más de 6 pasos: agrupa.
+- Un paso pendiente (`na`) vale si es parte del mismo plan, como el examen final del ejemplo. Lo que viene después del trabajo va en `next`.
+- Con más de 6 pasos, agrupa.
 
 ## chart
 
 Siete tipos. `line`, `bar` y `scatter` usan `x`, `y` y `series`. `dots`, `hbar`, `before-after` y `heatmap` usan `rows`. Todos llevan debajo «Ver los datos» con la tabla de sus cifras. Un campo de otro tipo de gráfico da error.
+
+| Tipo | Obligatorio | Opcional |
+|---|---|---|
+| `dots` | `rows` con `label` y `value` | `unit`, `target`, `better`; en cada fila `range`, `role`, `note` |
+| `hbar` | `rows` con `label` y `value` | `unit`, `ref`, `max`; en cada fila `role`, `note` |
+| `before-after` | `rows` con `label`, `before` y `after` | `unit`, `target`, `better`; en cada fila `group` |
+| `heatmap` | `columns` y `rows` con `label` y `values` | `unit`, `better`, `bins`; en cada fila `n` |
+| `line`, `bar` | `x.values` y `series` | `x.label`, `y.label` |
+| `scatter` | `series` con puntos `[x, y]` | `x.label`, `y.label` |
+
+Todos admiten `decimals` (de 0 a 6) y los campos que se repiten: `title`, `lead`, `tags`, `caption`, `source`, `sample`, `detail`. Sin `decimals`, los decimales salen de los datos.
 
 ### dots
 
@@ -204,7 +241,9 @@ El antes y el después de un mismo cambio en varios grupos.
 ```
 
 - `group` pone un subtítulo sobre las filas seguidas que lo comparten.
-- `better` hace que cada cambio salga como mejora o como empeora. `target` dibuja la meta.
+- `better` hace que cada cambio salga como mejora o como empeora.
+- `target` dibuja una sola línea de meta para todas las filas y no da veredicto por fila.
+- Todas las filas comparten eje: no mezcles escalas distintas (porcentajes con segundos). Para eso, dos gráficos.
 - Para un solo par de cifras basta un `kpi-delta`.
 
 ### heatmap
@@ -373,6 +412,8 @@ El mismo cuadro para varios grupos o medidas. Se ve uno a la vez y se cambia con
 
 - Dos vistas o más. Cada `block` es un `chart`, una `table`, una `matrix` o un `custom`.
 - `by` es el rótulo de las píldoras. Solo hay un grupo de píldoras por bloque.
+- `label`, `title`, `lead` y `detail` van en el bloque `views`; `detail` lo pliega entero. Cada vista puede llevar además su `title` y su `lead`.
+- Va en la raíz o dentro de una `section`.
 - Úsalo cuando las vistas tienen la misma forma. Si quien lee necesita verlas a la vez, ponlas una bajo otra.
 
 ## checks

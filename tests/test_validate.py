@@ -17,7 +17,7 @@ EXAMPLE = json.loads((ROOT / "examples" / "ds-experiment.json").read_text(encodi
 NEW_BLOCKS = "matrix, steps, checks, code, views, custom"
 TOP_LEVEL_BLOCKS = f"tldr, section, kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
 INNER_BLOCKS = f"kpi-delta, chart, table, {NEW_BLOCKS}, cards, note, decisions, caveats, next"
-REPORT_KEYS = "$schema, project, slug, date, lang, kind, blocks"
+REPORT_KEYS = "$schema, project, slug, date, lang, kind, gaps, blocks"
 CHART_KINDS = "line, bar, scatter, dots, hbar, before-after, heatmap"
 
 

@@ -1,4 +1,4 @@
-from custom import check_custom
+from custom import check_custom, check_gaps
 from fmt import is_number
 
 HERO_ONLY_FIELDS = ("label", "title", "lead", "detail")
@@ -33,7 +33,10 @@ def inner_blocks(block, path):
 
 
 def check_meaning(report, checker, problems):
-    blocks = report.get("blocks") if isinstance(report, dict) else None
+    if not isinstance(report, dict):
+        return
+    check_gaps(report.get("gaps"), checker, problems)
+    blocks = report.get("blocks")
     if not isinstance(blocks, list):
         return
     check_tldr(blocks, problems)

@@ -7,7 +7,8 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from test_blocks import PageTest
-from test_validate import ENGLISH, SPANISH, ProblemAssertions, report_with, says, section
+from test_validate import ENGLISH, SPANISH, ProblemAssertions, report_with, says, section, suggests
+from test_versions import ProjectCase
 from validate import validate
 
 WANTED = "El reparto de las facturas entre etapas"
@@ -20,6 +21,10 @@ def custom(**fields):
     if "option" not in fields and "html" not in fields:
         fields["option"] = SANKEY
     return {"type": "custom", "wanted": WANTED, "reason": REASON, **fields}
+
+
+def gap(**fields):
+    return {"wanted": WANTED, "reason": REASON, **fields}
 
 
 class CustomChartTest(PageTest):
@@ -155,6 +160,40 @@ class CustomProblemsTest(ProblemAssertions):
         block = section(custom(html="<script></script>"))
         expected = says("blocks[1].blocks[0].html", "html_tag", tag="script")
         self.assertExactProblem(report_with(block), expected)
+
+
+class GapsTest(ProblemAssertions):
+    def test_gaps_pass(self):
+        self.assertEqual(validate(report_with(gaps=[gap(), gap(used="table")]), SPANISH), [])
+
+    def test_needs_a_reason(self):
+        report = report_with(gaps=[{"wanted": WANTED}])
+        self.assertExactProblem(report, says("gaps[0]", "required", key="reason"))
+
+    def test_used_must_be_a_block(self):
+        problems = validate(report_with(gaps=[gap(used="tabla")]), SPANISH)
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("gaps[0].used: "))
+        self.assertTrue(problems[0].endswith(suggests("table")))
+
+    def test_a_wish_of_one_word_is_too_short(self):
+        report = report_with(gaps=[gap(wanted="mapa")])
+        self.assertExactProblem(report, says("gaps[0].wanted", "too_short", n=4))
+
+    def test_gaps_that_are_not_a_list(self):
+        problems = validate(report_with(gaps="ninguno"), SPANISH)
+        self.assertEqual(len(problems), 1)
+
+
+class GapsArchiveTest(ProjectCase, PageTest):
+    def test_gaps_are_not_drawn(self):
+        self.assertNotIn(WANTED, self.page(gaps=[gap()]))
+
+    def test_gaps_stay_in_the_archived_report(self):
+        entry = self.publish(report_with(custom(), gaps=[gap(used="table")])).entry
+        saved = json.loads((self.archive.folder_of(entry) / "report.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["gaps"], [gap(used="table")])
+        self.assertEqual(saved["blocks"][1]["reason"], REASON)
 
 
 if __name__ == "__main__":

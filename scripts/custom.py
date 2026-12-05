@@ -86,3 +86,13 @@ def check_custom(block, path, problems):
     if "html" in block:
         check_html(block["html"], f"{path}.html", problems)
 
+
+def check_gaps(gaps, checker, problems):
+    if not isinstance(gaps, list):
+        return
+    for i, gap in enumerate(gaps):
+        if not isinstance(gap, dict):
+            continue
+        check_notes(gap, f"gaps[{i}]", problems)
+        if isinstance(gap.get("used"), str):
+            checker.check_enum(gap["used"], list(checker.all_kinds), f"gaps[{i}].used")
